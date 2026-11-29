@@ -12,7 +12,8 @@ robots.txt 는 모든 경로를 허용하지만 Crawl-delay 가 없으므로 예
     사진 설명은 <div class="imageWrap"> 안에 있어서 자동으로 빠진다.
     사진 설명에는 "(ⓒ뉴스1, 무단 전재-재배포 금지)" 처럼 **남의 저작물 표시**가
     들어 있다. 절대 본문에 섞이면 안 된다.
-  - 끝의 "문의: ..." 와 "<자료출처=..." 줄은 지문이 아니므로 뺀다.
+  - 끝에 붙는 연락처·출처·링크·첨부파일 이름은 지문이 아니므로 뺀다.
+    실제로 나온 모양이 여러 가지라 FOOTER 정규식으로 받는다. (아래 FOOTER 주석 참고)
 """
 
 import re
@@ -32,7 +33,19 @@ LICENSE_ID = "KOGL-1"
 KOGL_MARK = "공공누리 제1유형"
 
 # 지문이 아닌 꼬리말
-FOOTER_PREFIXES = ("문의:", "<자료출처")
+# 588편을 눈으로 확인해 정한 목록이다. 실제로 나온 모양을 전부 받는다.
+#   문의 : / 문의(총괄) : / 문의;   → 담당 부서 연락처
+#   <자료출처=...>                  → 출처 표시
+#   ☞ ...                           → 관련 기사·영상 링크, 보도자료
+#   [붙임] / [첨부] / ▶ [첨부파일]  → 첨부파일 이름
+# ◆(소제목) 182개, #1·#2(사례 번호), ㈜(회사명), ▲(목록)은 본문이므로 건드리지 않는다.
+FOOTER = re.compile(
+    r"(문의[^:;：\n]{0,10}[:;：]"
+    r"|<?\s*자료출처"
+    r"|☞"
+    r"|[▶▷]?\s*\[(붙임|첨부)"
+    r")"
+)
 
 DATE = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 NEWS_ID = re.compile(r"newsId=(\d+)")
@@ -78,7 +91,7 @@ class KoreaKrSource:
         paragraphs = []
         for p in cont.find_all("p", recursive=False):
             text = p.get_text(" ", strip=True)
-            if text and not text.startswith(FOOTER_PREFIXES):
+            if text and not FOOTER.match(text):
                 paragraphs.append(text)
         if not paragraphs:
             return None
