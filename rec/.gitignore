@@ -5,6 +5,8 @@ __pycache__/
 .env
 raw/
 chunks.jsonl
+.hf/
+embeddings/
 
 # Claude / AI assistant files
 .claude/
