@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .env
 raw/
+chunks.jsonl
 
 # Claude / AI assistant files
 .claude/
