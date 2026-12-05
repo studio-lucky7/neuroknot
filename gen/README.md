@@ -13,7 +13,7 @@
 품질 검사를 사용자 노출 이전에 끝낼 수 있다.
 
 ```
-[지문] → 프롬프트 조립 → Claude 호출 → 자동 검사 → (실패 시 1회 재생성) → out/ 저장
+[지문] → 프롬프트 조립 → Gemini 호출 → 자동 검사 → (실패 시 1회 재생성) → out/ 저장
                                                                     ↓
                                        앱: 문항 조회 / 채점 후 해당 선택지의 해설 표시
 ```
@@ -38,7 +38,9 @@ cp .env.example .env      # 그리고 .env 에 GEMINI_API_KEY 값을 채운다
 ./.venv/bin/python scripts/run_generate.py fx-001            # 한 편
 ./.venv/bin/python scripts/run_generate.py --all             # 전체
 ./.venv/bin/python scripts/run_generate.py fx-001 --dry-run  # 호출 없이 프롬프트만 확인
+./.venv/bin/python scripts/run_generate.py fx-001 --prompt quiz_v3 --dry-run  # v3 입력 확인
 ./.venv/bin/python -m pytest                                 # 검사기 테스트
+./.venv/bin/python scripts/run_eval.py compare v2-base v3     # 저장된 결과 비교 (API 호출 없음)
 ```
 
 `--dry-run`과 `pytest`는 API 키가 없어도 동작한다. 프롬프트를 고친 뒤 **모델에
@@ -55,13 +57,16 @@ gen/
 ├── neuroknot_gen/
 │   ├── skills.py            스킬 4종 + 오답 유형 5종
 │   ├── schemas.py           문항·해설 데이터 형식 (Pydantic)
-│   ├── prompts/quiz_v1.md   출제 지침 — 앞으로 계속 고쳐 나갈 파일
+│   ├── prompts/             출제 지침 v1·v2·v3 (기본은 아직 v2)
+│   ├── evalkit.py           자동 지표·사람 채점 집계·저장된 실행 비교
 │   ├── loader.py            지문 읽기 (나중에 DB 조회로 교체)
 │   ├── generate.py          Gemini 호출 — 모델을 바꾸려면 이 파일만 고친다
 │   └── validate.py          자동 검사
 ├── scripts/
 │   ├── check_setup.py       키·모델·지문 점검
-│   └── run_generate.py      실행 진입점
+│   ├── run_generate.py      실행 진입점
+│   └── run_eval.py          평가 세트 생성·채점·비교
+├── eval/                    고정 지문 10편 목록, v2·v3 결과와 채점표 (커밋함)
 ├── out/                     생성 결과 (커밋하지 않음)
 └── tests/
 ```
@@ -98,9 +103,36 @@ gen/
 검사에 걸리면 문제 목록을 프롬프트에 덧붙여 **한 번만** 다시 만들고,
 그래도 걸리면 저장하지 않는다.
 
-## 아직 하지 않은 것
+## 평가 재개와 남은 작업
 
-- 평가 세트 (고정 지문 20편 + 채점표). 프롬프트를 고쳤을 때 좋아졌는지를
-  숫자로 확인하려면 필요하다.
-- DB 저장과 API. FastAPI 골격이 생긴 뒤 `loader.py`와 저장 부분만 바꾼다.
+- `feat/gen-eval`에서 작성한 고정 지문 10편과 v2·v3 결과, 자동 지표, 사람 채점표가 있다.
+  [평가 안내](eval/README.md)의 `compare`로 재개한다.
+- 사람 채점은 아직 비어 있다. 내용 품질 비교와 같은 버전의 난이도 안정성 검증이 다음 작업이다.
+- 평가 지문 20편으로의 확대는 별도 세트로 진행한다. 기존 10편 기준선에 섞지 않는다.
+- DB 저장과 통합 API는 아래 브랜치·PR 상태를 확인한 뒤 연결한다.
 - 개인화 해설 (학습자의 과거 오답 이력 반영). v1은 지문만 근거로 한다.
+
+## 백엔드 연동 재개 메모 (2026-11-23 확인)
+
+원격 `develop`은 `744f441`이며 NestJS·Prisma 기본 골격 상태다. FastAPI 전환은
+[PR #12](https://github.com/studio-lucky7/neuroknot/pull/12)의
+`chore/common-fastapi-foundation`에 있고 아직 Draft·미병합이다.
+`develop`을 pull하는 것만으로는 이 코드가 들어오지 않는다.
+
+PR 논의에서 합의한 위치는 HTTP 라우터 `backend/app/routers/`, 생성 핵심 로직
+`gen/neuroknot_gen/`, 성장 핵심 로직 `ml/neuroknot_ml/`다.
+수민님의 [리뷰](https://github.com/studio-lucky7/neuroknot/pull/12#pullrequestreview-5844314759)와
+[류진님의 답변](https://github.com/studio-lucky7/neuroknot/pull/12#issuecomment-6809886924)에 근거한다.
+
+기존 `feat/gen-api`에는 `/gen/passages/{passage_id}/quiz`, `/gen/attempts`,
+`/gen/attempts/{attempt_id}/explanation`의 조회·채점·해설 구현이 있다.
+문항은 JSON, 답안은 메모리를 쓰는 초기 구현이며, 이 브랜치에는 아직 포함하지 않았다.
+통합 때는 HTTP 처리를 백엔드로 옮기고 생성·검증은 원본 모듈을 재사용한다.
+또한 새 `quiz_id`로 생성 버전을 고정해 예전 답안이 재생성된 다른 문제로 채점되지 않도록
+하고, 현재 앱의 첫 답안 기록 흐름과 기존 API의 `try_number` 계약을 맞춰야 한다.
+
+DB는 PR #12 코드상 MySQL이지만, 한솔님은
+[2026-11-15 리뷰](https://github.com/studio-lucky7/neuroknot/pull/12#pullrequestreview-5908994344)에서
+PostgreSQL·pgvector 전환 PR을 예고했다. 최종 전환 전까지 DB 세션을 쓰는 라우터 작업을
+미뤄 달라는 요청도 있다. 공통 Alembic 설정은 한솔님, 슬라이스별 마이그레이션은 각 담당자가
+작성하는 방향이다. 업무 테이블·공통 계약은 이 후속 상태를 확인하고 구현한다.

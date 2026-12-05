@@ -186,3 +186,89 @@ def format_compare(named_scores: dict[str, dict]) -> str:
         cells = ["-" if (v := get(named_scores[n], key)) is None else str(v) for n in names]
         lines.append(f"| {label} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
+
+
+def compare_runs(runs: dict[str, Path], passage_ids: list[str]) -> str:
+    """저장된 JSON을 같은 지문 기준으로 재집계한다. 생성·채점표 수정은 하지 않는다."""
+    if len(runs) < 2:
+        raise ValueError("서로 다른 실행 이름을 두 개 이상 지정하세요.")
+    if not passage_ids or len(set(passage_ids)) != len(passage_ids):
+        raise ValueError("평가 지문 목록은 비어 있거나 중복될 수 없습니다.")
+
+    expected = set(passage_ids)
+    loaded = {}
+    metrics = {}
+    scores = {}
+    models = set()
+    for name, run_dir in runs.items():
+        quizzes = load_run(run_dir)
+        by_id = {g.passage_id: g for g in quizzes}
+        if len(by_id) != len(quizzes):
+            raise ValueError(f"{name}: 같은 지문의 생성 결과가 중복됐습니다.")
+        if set(by_id) != expected:
+            missing = ", ".join(sorted(expected - set(by_id))) or "없음"
+            extra = ", ".join(sorted(set(by_id) - expected)) or "없음"
+            raise ValueError(f"{name}: 평가 지문 목록과 다릅니다. 누락: {missing}; 추가: {extra}")
+        prompts = {g.prompt_version for g in quizzes}
+        run_models = {g.model for g in quizzes}
+        if len(prompts) != 1 or len(run_models) != 1:
+            raise ValueError(f"{name}: 한 실행에 프롬프트 또는 모델이 섞여 있습니다.")
+        models.update(run_models)
+        loaded[name] = by_id
+        metrics[name] = {
+            "프롬프트": next(iter(prompts)),
+            "모델": next(iter(run_models)),
+            **auto_metrics(quizzes),
+        }
+
+        sheet = run_dir / "sheet.csv"
+        if sheet.exists():
+            # 다른 결과의 채점표를 복사해 둔 경우 잘못된 품질 점수를 붙이지 않는다.
+            with sheet.open(encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.DictReader(f))
+            content_columns = sheet_header()[:13]
+            actual_rows = [tuple(r.get(c, "") for c in content_columns) for r in rows]
+            expected_rows = [tuple(r[:13]) for r in sheet_rows(quizzes)]
+            if sorted(actual_rows) != sorted(expected_rows):
+                raise ValueError(f"{name}: 채점표의 문항 내용이 저장된 JSON과 다릅니다.")
+            scores[name] = score_sheet(sheet)
+        else:
+            scores[name] = {"채점한 문항": "채점표 없음"}
+
+    def cell(value) -> str:
+        if isinstance(value, dict):
+            value = ", ".join(f"{k}: {v}" for k, v in value.items())
+        return str(value).replace("|", "\\|").replace("\n", " ")
+
+    names = list(runs)
+    lines = [
+        "# 저장된 생성 결과 비교", "",
+        f"평가 목록의 지문 {len(expected)}편이 모든 실행에 정확히 한 번씩 있습니다.", "",
+        "자동 지표는 저장된 JSON에서 다시 계산했습니다. API 호출과 원본 수정은 없습니다.", "",
+        "## 자동 지표", "",
+        "| 지표 | " + " | ".join(cell(n) for n in names) + " |",
+        "| --- |" + " --- |" * len(names),
+    ]
+    for key in metrics[names[0]]:
+        lines.append(f"| {key} | " + " | ".join(cell(metrics[n][key]) for n in names) + " |")
+
+    lines += ["", "## 사람 채점", "", format_compare(scores), ""]
+    lines += [
+        "빈 점수는 미채점이며 0점이 아닙니다. 미채점 상태에서는 내용 품질의 우열을 판단할 수 없습니다.",
+        "", "## 지문별 난이도", "",
+        "| 지문 | " + " | ".join(cell(n) for n in names) + " |",
+        "| --- |" + " --- |" * len(names),
+    ]
+    for pid in passage_ids:
+        lines.append(f"| {pid} | " + " | ".join(str(loaded[n][pid].quiz.difficulty_hint) for n in names) + " |")
+    lines += ["", "## 해석 범위", ""]
+    if len(models) != 1:
+        lines.append("- 모델이 서로 다릅니다. 차이를 프롬프트 개선 효과만으로 해석할 수 없습니다.")
+    lines += [
+        "- v2→v3는 프롬프트뿐 아니라 스킬 배정·난이도 계산·검사 규칙도 바뀐 생성 파이프라인 비교입니다.",
+        "- 예전 auto.md의 첫 시도 통과율은 당시 검사 규칙의 기록이므로 현재 검사 통과율과 섞지 않습니다.",
+        "- 지문 ID 일치는 확인했지만 과거 지문 본문·프롬프트 원문·모델 설정의 동일성은 이 자료만으로 보장할 수 없습니다.",
+        "- 서로 다른 버전의 난이도 차이는 재실행 안정성 지표가 아닙니다. 안정성은 같은 버전의 반복 실행으로 확인합니다.",
+        "- 이 고정 세트의 기술 통계입니다. 내용 정확도·일반화 성능은 사람 채점과 별도 검증이 필요합니다.",
+    ]
+    return "\n".join(lines) + "\n"

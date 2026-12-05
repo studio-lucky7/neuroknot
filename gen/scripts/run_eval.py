@@ -5,6 +5,7 @@
   python scripts/run_eval.py generate v3-try --prompt quiz_v3
   python scripts/run_eval.py score v2-base                 채점이 끝난 채점표 집계
   python scripts/run_eval.py score v2-base v3-try          두 실행 나란히 비교
+  python scripts/run_eval.py compare v2-base v3            저장된 결과를 API 없이 비교
 
 결과는 gen/eval/runs/<실행 이름>/ 에 쌓인다. 이 폴더는 커밋한다.
 (프롬프트를 바꾸기 전과 후를 나중에도 비교할 수 있어야 하므로)
@@ -127,6 +128,16 @@ def cmd_score(args) -> int:
     return 0
 
 
+def cmd_compare(args) -> int:
+    try:
+        report = evalkit.compare_runs({run: RUNS_DIR / run for run in args.runs}, eval_ids())
+    except (OSError, ValueError) as e:
+        print(f"비교할 수 없습니다: {e}", file=sys.stderr)
+        return 1
+    print(report, end="")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="평가 세트 실행·채점")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -140,6 +151,10 @@ def main() -> int:
     s = sub.add_parser("score", help="채점표 집계·비교")
     s.add_argument("runs", nargs="+")
     s.set_defaults(func=cmd_score)
+
+    c = sub.add_parser("compare", help="저장된 JSON의 자동 지표와 사람 채점을 API 없이 비교 (파일 수정 없음)")
+    c.add_argument("runs", nargs="+", help="서로 다른 실행 이름 두 개 이상. 예: v2-base v3")
+    c.set_defaults(func=cmd_compare)
 
     args = parser.parse_args()
     return args.func(args)
