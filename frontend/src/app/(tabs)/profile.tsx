@@ -1,3 +1,5 @@
+import { NutAvatar } from '@/components/NutAvatar';
+import { useAuth } from '@/lib/auth';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronRight, Settings, SlidersHorizontal } from 'lucide-react-native';
@@ -17,7 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { brand } from '@/constants/brand';
 import { categoryLabel } from '@/constants/categories';
 import { levelLabel } from '@/constants/levels';
-import { useAppState } from '@/lib/app-state';
+import { GOAL_LABELS, readingStreak, useAppState } from '@/lib/app-state';
 
 // 주간 학습량 (학습 기록 API가 붙으면 교체)
 const WEEKLY_TOTAL_DATA = [
@@ -34,8 +36,9 @@ const SUBSCRIPTION_DAYS_LEFT = 28;
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { profile, studyDone } = useAppState();
-  const streak = studyDone ? 1 : 0;
+  const { user } = useAuth();
+  const { profile, studyDone, studiedDays } = useAppState();
+  const streak = readingStreak(studiedDays);
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: brand.cream }}>
@@ -43,16 +46,11 @@ export default function ProfileScreen() {
         {/* 1. 프로필 헤더 */}
         <View className="mb-2 flex-row items-center gap-5">
           <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-brand-border bg-white">
-            <Image
-              source={require('@/assets/images/nut.png')}
-              style={{ width: 64, height: 64 }}
-              contentFit="contain"
-              accessibilityLabel="프로필 캐릭터"
-            />
+            <NutAvatar equipped={user?.equipped} size={86} />
           </View>
           <View className="flex-1 gap-2">
             <View className="flex-row items-center gap-2">
-              <Text className="text-xl font-black text-brand-ink">뉴로넛 님</Text>
+              <Text className="text-xl font-black text-brand-ink">{user?.email.split('@')[0]} 님</Text>
               {profile && (
                 <View className="rounded-full bg-brand-gold px-3 py-1">
                   <Text className="text-[11px] font-black tracking-tighter text-white">
@@ -71,6 +69,7 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {profile && <View style={{backgroundColor:'white',borderRadius:24,padding:22,gap:10}}><Text style={{fontSize:17,fontWeight:'800',color:brand.ink}}>나의 읽기 취향</Text><Text style={{color:brand.body}}>{GOAL_LABELS[profile.goal]} · 하루 {profile.daily_questions}문제</Text><Text style={{color:brand.muted}}>해설은 {profile.feedback==='detailed'?'선택지별로 자세히':'핵심부터 간단히'}</Text><Pressable accessibilityRole="button" onPress={()=>router.push('/preferences')}><Text style={{color:'#A66A1F',fontWeight:'800',paddingVertical:6}}>읽기 취향 수정하기</Text></Pressable></View>}
         {/* 2. 카테고리 */}
         <View className="rounded-[28px] border border-brand-border bg-white p-6">
           <View className="mb-5 flex-row items-center justify-between">
@@ -92,7 +91,7 @@ export default function ProfileScreen() {
         {/* 3. 연속 학습 · 구독 */}
         <View className="flex-row gap-4">
           <StatCard title="연속 학습" value={streak} />
-          <StatCard title="구독 남은 기간" value={SUBSCRIPTION_DAYS_LEFT} />
+          <StatCard title="학습한 날" value={studiedDays.length} />
         </View>
 
         {/* 4. 주간 활동 차트 */}

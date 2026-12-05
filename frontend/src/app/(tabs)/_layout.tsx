@@ -1,7 +1,9 @@
 import { Tabs } from 'expo-router';
-import { BookOpen, Trophy, User } from 'lucide-react-native';
+import { BookOpen, Trophy, User, Shirt } from 'lucide-react-native';
 
 import { brand } from '@/constants/brand';
+
+export const unstable_settings = { anchor: 'study' };
 
 // 웹 버전 왼쪽 사이드바(GNB)의 학습 · 리그 · 프로필 → 하단 탭
 // 더보기(세팅 · 고객지원 · 로그아웃)는 프로필 → 설정 화면으로 옮겼습니다.
@@ -17,7 +19,7 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 12, fontWeight: '800' },
       }}>
       <Tabs.Screen
-        name="index"
+        name="study"
         options={{
           title: '학습',
           tabBarIcon: ({ color, size }) => <BookOpen color={color} size={size} />,
@@ -30,6 +32,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <Trophy color={color} size={size} />,
         }}
       />
+      <Tabs.Screen name="wardrobe" options={{ title: '옷장', tabBarIcon: ({ color, size }) => <Shirt color={color} size={size} /> }} />
       <Tabs.Screen
         name="profile"
         options={{

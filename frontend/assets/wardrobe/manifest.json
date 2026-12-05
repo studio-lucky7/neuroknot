@@ -1,0 +1,378 @@
+{
+  "generator": "built-in image_gen",
+  "reference": "nut-base.png",
+  "prompt_template": "Single front-facing accessory on a transparent square canvas. Match the reference almond mascot's warm hand-painted shading and dark brown outline. Render only the described accessory, no mascot, face, backdrop, letters, or contact sheet. Align the accessory over the reference mascot. Wig on top of head; glasses across eyes; scarf below mouth; top on lower torso. Preserve transparent lens interiors.",
+  "items": [
+    {
+      "id": "wig-1",
+      "category": "wig",
+      "name": "밤색 단발",
+      "price": 80,
+      "description": "simple chestnut bob haircut"
+    },
+    {
+      "id": "wig-2",
+      "category": "wig",
+      "name": "곱슬 파마",
+      "price": 150,
+      "description": "fluffy chocolate curly perm"
+    },
+    {
+      "id": "wig-3",
+      "category": "wig",
+      "name": "라벤더 웨이브",
+      "price": 260,
+      "description": "lavender wavy hair with a little ribbon"
+    },
+    {
+      "id": "wig-4",
+      "category": "wig",
+      "name": "민트 트윈테일",
+      "price": 380,
+      "description": "mint twin tails with star clips"
+    },
+    {
+      "id": "wig-5",
+      "category": "wig",
+      "name": "별빛 왕관 머리",
+      "price": 600,
+      "description": "elaborate flowing silver hair and tiny golden star tiara"
+    },
+    {
+      "id": "glasses-1",
+      "category": "glasses",
+      "name": "동그란 안경",
+      "price": 60,
+      "description": "thin dark brown round reading glasses"
+    },
+    {
+      "id": "glasses-2",
+      "category": "glasses",
+      "name": "빨간 뿔테",
+      "price": 120,
+      "description": "red rounded rectangular glasses"
+    },
+    {
+      "id": "glasses-3",
+      "category": "glasses",
+      "name": "하트 선글라스",
+      "price": 220,
+      "description": "pink heart-shaped sunglasses"
+    },
+    {
+      "id": "glasses-4",
+      "category": "glasses",
+      "name": "금빛 별 안경",
+      "price": 350,
+      "description": "gold star-shaped glasses with tiny gems"
+    },
+    {
+      "id": "glasses-5",
+      "category": "glasses",
+      "name": "크리스털 날개 안경",
+      "price": 550,
+      "description": "ornate crystal wing-shaped glasses with pearlescent accents"
+    },
+    {
+      "id": "scarf-1",
+      "category": "scarf",
+      "name": "파란 목도리",
+      "price": 100,
+      "description": "simple blue knitted scarf"
+    },
+    {
+      "id": "scarf-2",
+      "category": "scarf",
+      "name": "체크 리본 목도리",
+      "price": 220,
+      "description": "tartan red bow scarf with neat fringe"
+    },
+    {
+      "id": "scarf-3",
+      "category": "scarf",
+      "name": "별빛 케이프 목도리",
+      "price": 450,
+      "description": "ornate plum scarf with gold celestial embroidery and tassels"
+    },
+    {
+      "id": "top-1",
+      "category": "top",
+      "name": "크림 티셔츠",
+      "price": 80,
+      "description": "plain cream short sleeve t-shirt"
+    },
+    {
+      "id": "top-2",
+      "category": "top",
+      "name": "줄무늬 티셔츠",
+      "price": 120,
+      "description": "navy white striped t-shirt"
+    },
+    {
+      "id": "top-3",
+      "category": "top",
+      "name": "독서 조끼",
+      "price": 170,
+      "description": "sage green vest with two brass buttons"
+    },
+    {
+      "id": "top-5",
+      "category": "top",
+      "name": "케이블 니트",
+      "price": 300,
+      "description": "cream cable knitted cardigan"
+    },
+    {
+      "id": "top-6",
+      "category": "top",
+      "name": "탐험가 재킷",
+      "price": 380,
+      "description": "ochre explorer jacket with pockets"
+    },
+    {
+      "id": "top-7",
+      "category": "top",
+      "name": "세일러 블라우스",
+      "price": 460,
+      "description": "navy sailor blouse with white collar and red ribbon"
+    },
+    {
+      "id": "top-8",
+      "category": "top",
+      "name": "벨벳 재킷",
+      "price": 560,
+      "description": "burgundy velvet jacket with gold piping"
+    },
+    {
+      "id": "top-9",
+      "category": "top",
+      "name": "별자리 망토 상의",
+      "price": 700,
+      "description": "royal blue short cape blouse with embroidered gold constellations"
+    },
+    {
+      "id": "top-10",
+      "category": "top",
+      "name": "왕실 드레스 코트",
+      "price": 950,
+      "description": "elaborate ivory and gold royal dress coat with jewel buttons and layered trim"
+    }
+  ],
+  "revision_2": {
+    "generator": "built-in image_gen",
+    "assets": [
+      "wig-1-v2.png",
+      "wig-2-v2.png",
+      "wig-3-v2.png",
+      "wig-4-v2.png",
+      "wig-5-v2.png",
+      "glasses-1-v2.png",
+      "glasses-2-v2.png",
+      "glasses-3-v2.png",
+      "glasses-4-v2.png",
+      "glasses-5-v2.png"
+    ],
+    "wig_prompt": "Preserve hairstyle and materials; redesign closed crown, high open bangs and side locks to fit the almond reference without obscuring either eye; no white seam, transparent accessory only.",
+    "glasses_prompt": "Preserve frames and transparent lenses; add a longer matching bent temple arm on the right and foreshortened left arm for the turned almond face.",
+    "fit": "Per-item fitting in src/lib/wardrobe-frames.json; no rectangular crown mask."
+  },
+  "revision_3": {
+    "generator": "built-in image_gen",
+    "assets": [
+      "wig-3-v3.png",
+      "wig-4-v3.png",
+      "wig-5-v3.png",
+      "glasses-2-v3.png",
+      "glasses-4-v3.png",
+      "glasses-5-v3.png",
+      "scarf-1-v3.png",
+      "scarf-2-v3.png",
+      "scarf-3-v3.png",
+      "top-1-v3.png",
+      "top-2-v3.png",
+      "top-3-v3.png",
+      "top-4-v3.png",
+      "top-5-v3.png",
+      "top-6-v3.png",
+      "top-7-v3.png",
+      "top-8-v3.png",
+      "top-9-v3.png",
+      "top-10-v3.png"
+    ],
+    "wig_prompt": "Reference the approved almond mascot. Close the crown and side gaps, center each hairstyle on its face, preserve the original materials and transparent accessory-only canvas.",
+    "glasses_prompt": "Remove the left temple arm entirely. Keep only a short bent right temple arm outside the lens. Preserve transparent lens interiors and frame decoration.",
+    "clothing_prompt": "Redraw the accessory for the reference almond mascot’s asymmetric rounded lower body and hands. No human neck or floating shoulder opening. Scarves wrap closely below the mouth without side gaps. Transparent accessory-only canvas.",
+    "fit": "Uniform scale only; individual frames in src/lib/wardrobe-frames.json. Top, scarf, glasses, wig draw order. Mint and royal hair individually reduced and raised after composite review."
+  },
+  "revision_4": {
+    "generator": "built-in image_gen",
+    "assets": [
+      "wig-3-v4.png",
+      "wig-4-v4.png",
+      "wig-5-v4.png",
+      "glasses-2-v4.png",
+      "glasses-4-v4.png",
+      "top-1-v4.png",
+      "top-2-v4.png",
+      "top-3-v4.png",
+      "top-4-v4.png",
+      "top-5-v5.png",
+      "top-6-v4.png",
+      "top-7-v4.png",
+      "top-8-v4.png",
+      "top-10-v4.png"
+    ],
+    "prompts": [
+      {
+        "id": "wig-3",
+        "prompt": "Use case: precise-object-edit. Asset: a single transparent PNG wig sprite for a dress-up game. Input image 1 is the unchanged almond mascot, the authoritative head orientation and painting style. Input image 2 is the old wig to redesign, used only for its color and accessories. Redesign the hair, NOT the mascot. The mascot is subtly three-quarter turned toward the viewer's left: its face sits left of the body's center, and the right side of the head has more depth. Draw a convincing asymmetric 3/4 wig with an offset part and swept hair flow: the farther viewer-left side is foreshortened and the viewer-right rear volume is deeper. A smoothly ROUND dome crown, not an almond silhouette, triangle, cone, pointed roof or triangular helmet. The wig can change the head silhouette completely. Keep the round crown opaque to cover the almond's original point, and keep both eyes unobstructed with short raised swept bangs. No frontal symmetrical curtains. Hair ends should curl close to the sides, not hang to the feet. Warm hand-painted shading, dark brown outlines, polished cute illustration consistent with the mascot. Preserve approximately the old sprite's placement and scale within the same square canvas so it remains adjustable in our editor: crown around x50%, y12–18%, bangs above y36%, generous transparent face opening at x33–62%, y40–60%. Render ONLY the wig accessory with genuinely transparent empty face opening and background; no nut, no eyes, no skin, no face, no body, no white backing, no lettering. Hairstyle: lavender shoulder-length soft waves with a peach ribbon bow set slightly off-center toward the viewer-left. Rounded fluffy top, side part, short swept fringe, uneven curls in perspective. Retain lavender and peach palette but replace the strange tall symmetrical triangular drape with natural round head volume."
+      },
+      {
+        "id": "wig-4",
+        "prompt": "Use case: precise-object-edit. Asset: a single transparent PNG wig sprite for a dress-up game. Input image 1 is the unchanged almond mascot, the authoritative head orientation and painting style. Input image 2 is the old wig to redesign, used only for its color and accessories. Redesign the hair, NOT the mascot. The mascot is subtly three-quarter turned toward the viewer's left: its face sits left of the body's center, and the right side of the head has more depth. Draw a convincing asymmetric 3/4 wig with an offset part and swept hair flow: the farther viewer-left side is foreshortened and the viewer-right rear volume is deeper. A smoothly ROUND dome crown, not an almond silhouette, triangle, cone, pointed roof or triangular helmet. The wig can change the head silhouette completely. Keep the round crown opaque to cover the almond's original point, and keep both eyes unobstructed with short raised swept bangs. No frontal symmetrical curtains. Hair ends should curl close to the sides, not hang to the feet. Warm hand-painted shading, dark brown outlines, polished cute illustration consistent with the mascot. Preserve approximately the old sprite's placement and scale within the same square canvas so it remains adjustable in our editor: crown around x50%, y12–18%, bangs above y36%, generous transparent face opening at x33–62%, y40–60%. Render ONLY the wig accessory with genuinely transparent empty face opening and background; no nut, no eyes, no skin, no face, no body, no white backing, no lettering. Hairstyle: mint green twin tails with small golden star clips. Rounded scalp and high soft side-swept fringe. Twins are intentionally asymmetric in perspective: the farther left tail is smaller and partly tucked behind, the nearer right tail is fuller and curls outward, ending around shoulder/upper-body level. No large pointed central leaf over the face; no cone crown. Retain the mint-and-gold identity."
+      },
+      {
+        "id": "wig-5",
+        "prompt": "Use case: precise-object-edit. Asset: a single transparent PNG wig sprite for a dress-up game. Input image 1 is the unchanged almond mascot, the authoritative head orientation and painting style. Input image 2 is the old wig to redesign, used only for its color and accessories. Redesign the hair, NOT the mascot. The mascot is subtly three-quarter turned toward the viewer's left: its face sits left of the body's center, and the right side of the head has more depth. Draw a convincing asymmetric 3/4 wig with an offset part and swept hair flow: the farther viewer-left side is foreshortened and the viewer-right rear volume is deeper. A smoothly ROUND dome crown, not an almond silhouette, triangle, cone, pointed roof or triangular helmet. The wig can change the head silhouette completely. Keep the round crown opaque to cover the almond's original point, and keep both eyes unobstructed with short raised swept bangs. No frontal symmetrical curtains. Hair ends should curl close to the sides, not hang to the feet. Warm hand-painted shading, dark brown outlines, polished cute illustration consistent with the mascot. Preserve approximately the old sprite's placement and scale within the same square canvas so it remains adjustable in our editor: crown around x50%, y12–18%, bangs above y36%, generous transparent face opening at x33–62%, y40–60%. Render ONLY the wig accessory with genuinely transparent empty face opening and background; no nut, no eyes, no skin, no face, no body, no white backing, no lettering. Hairstyle: elegant silver-ivory wavy royal hair with a delicate golden star tiara. Natural rounded hairstyle, slight off-center side part and gently swept lifted front locks, NOT a steep central peak or symmetrical arch. Angle the tiara around the turned head; its farther left side is foreshortened. Keep refined short shoulder-length curls, not huge cascading hair below the mascot's hands."
+      },
+      {
+        "id": "glasses-2",
+        "prompt": "Use case: precise-object-edit. Image 1 is the exact red rectangular glasses sprite to edit. Image 2 is the pink heart glasses: copy the graceful LENGTH AND SHAPE of its extended right temple arm. Image 3 explains the mascot's three-quarter turned head. Change ONLY image 1's external viewer-right temple arm. Preserve the two red lens rims, bridge, highlights, linework, their exact positions and scale on the same square transparent canvas, and fully transparent lens holes. The current right arm is a tiny stub: extend it sideways approximately one lens-opening width, with a gentle slightly upward run then a rounded downward bend at its far end, like image 2's long pink arm. Match the red frame material and brown outlines. There must be NO viewer-left arm or protruding left stub, and NO arm segment crossing either lens or the face opening. Transparent accessory only, no mascot, backdrop, labels or crop."
+      },
+      {
+        "id": "glasses-4",
+        "prompt": "Use case: precise-object-edit. Image 1 is the exact golden star glasses sprite to edit. Image 2 is the pink heart glasses: copy the graceful LENGTH AND SHAPE of its extended right temple arm. Image 3 explains the mascot's three-quarter turned head. Change ONLY image 1's external viewer-right temple arm after its round jeweled hinge. Preserve both star lens rims, jewels, bridge, golden shading, highlights, exact positions and scale on the same square transparent canvas, with fully transparent lens holes. Extend the tiny curled right stub into a slender gold arm about one star-lens-opening width long, a gentle sideways slightly upward run and a neat rounded downward bend at the end, like image 2. Do not make a giant loop. NO viewer-left arm or left protrusion, NO arm crossing either lens. Transparent accessory only, no character or background."
+      },
+      {
+        "id": "top-1",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-2",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-3",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-4",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-5",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-6",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-7",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-8",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-10",
+        "prompt": "Use case: precise-object-edit. Input image 1 is the clothing sprite to edit. Input image 2 is the approved almond mascot to explain its solid short arms and slight three-quarter pose. Change ONLY the sleeves / arm openings of image 1 to eliminate the visible EMPTY-HOLE effect when worn. The old ends are big dark elliptical tunnels, hollow tubes, rolled donut cuffs or exposed inner openings: remove that cavity drawing entirely. Draw snug shallow sleeves that end as a simple flat curved hem over the mascot's arms, with solid opaque exterior fabric filling the old dark oval area. No visible inner lining cavity, no hollow ellipse, no ring-shaped opening, no cutout gap between the shoulder and torso. The sleeve may be a smooth closed rounded fabric cap; the base mascot's arm tip can remain outside the hem when composited. Do not paint any orange arm or mascot into the sprite. For the sleeveless vest, use a clean flat shoulder edge around the arm rather than a protruding tubular armhole. Keep the EXACT garment identity, colors, all torso decoration, buttons, fabric, collar neckline, overall sprite placement, scale and square canvas of input 1 unchanged. Do not redesign the shirt into a cape. Preserve hand-painted shading and dark brown outline. Render ONLY the edited clothing on genuine transparency. No character, head, body, hands, text, checkerboard or backdrop."
+      },
+      {
+        "id": "top-5-clean-transparency",
+        "prompt": "Use case: background-extraction. Edit ONLY the transparency/background of the referenced cream cable-knit cardigan sprite. Preserve the EXACT cardigan pixels, shape, flat closed sleeves, buttons, pockets, knitted texture, color, position, size and square canvas. Remove ALL white/gray background haze, matte, soft shadow, glow, dust and stray semitransparent pixels outside the garment. The full upper canvas above the collar and all space around the garment must be clean alpha=0 transparency. No feathered cloud or gradient behind the garment. Keep only the opaque illustrated garment with a clean antialiased edge. Do not add orange arms, character, a new backdrop, checkerboard, text, or any object. This is a standalone transparent game accessory cutout, not a product photo."
+      }
+    ],
+    "fit": "Existing user-editable placement values are preserved. Wigs are redrawn with a round crown and asymmetric three-quarter volume; red and star glasses have a longer right temple modeled on the heart glasses, with no opposite arm.",
+    "clothing": "All tops except top-9: flatten hollow sleeve ends into solid fitted exterior fabric, retaining torso decorations, garment identity and existing user placement values. top-9 is preserved."
+  },
+  "revision_5": {
+    "generator": "built-in image_gen",
+    "assets": [
+      "glasses-2-v5.png",
+      "glasses-4-v6.png",
+      "glasses-1-v3.png"
+    ],
+    "prompts": [
+      {
+        "id": "glasses-2",
+        "prompt": "Use case: precise-object-edit. Asset: single transparent PNG eyewear sprite for an almond mascot dress-up editor. Image 1 is the EXACT edit target. Image 2 is the pink heart glasses, reference ONLY for perspective and temple-arm shapes: short far viewer-left arm, long nearer viewer-right arm. Primary edit: red rounded-rectangle glasses. ADD a short viewer-left temple stub emerging outward from behind the far left outer rim, like image 2: gently raised, rounded end, about 35–50 px long on this canvas, short and clearly visible but never crossing the lens opening. Preserve the current long viewer-right arm exactly. STRICT invariants: keep image 1's two lens rims, bridge, colors, highlights, painted outline, every lens contour and center at their EXACT original positions, pixel scale and angle. Preserve the SAME square canvas and all transparent padding, do not recenter, zoom, crop, rotate or resize the glasses. Only change the described exterior temple pixels. Lens interiors and background must remain truly alpha-transparent. The short opposite arm stays OUTSIDE the lens opening, behind the outermost rim, never cuts through an eye. Match the target's warm hand-painted shading and dark outline. Accessory ONLY, no mascot, face, eyes, skin, backdrop, drop shadow, lettering or checkerboard."
+      },
+      {
+        "id": "glasses-4",
+        "prompt": "Use case: precise-object-edit. Asset: single transparent PNG eyewear sprite for an almond mascot dress-up editor. Image 1 is the EXACT edit target. Image 2 is the pink heart glasses, reference ONLY for perspective and temple-arm shapes: short far viewer-left arm, long nearer viewer-right arm. Primary edit: golden star-shaped jeweled glasses. ADD a short gold viewer-left temple stub emerging outward from behind the far left outer star edge, like image 2: gently raised, rounded end, about 35–50 px long on this canvas, short and clearly visible but never crossing the star lens opening. Preserve the current long viewer-right arm, star shapes and jewels exactly. STRICT invariants: keep image 1's two lens rims, bridge, colors, highlights, painted outline, every lens contour and center at their EXACT original positions, pixel scale and angle. Preserve the SAME square canvas and all transparent padding, do not recenter, zoom, crop, rotate or resize the glasses. Only change the described exterior temple pixels. Lens interiors and background must remain truly alpha-transparent. The short opposite arm stays OUTSIDE the lens opening, behind the outermost rim, never cuts through an eye. Match the target's warm hand-painted shading and dark outline. Accessory ONLY, no mascot, face, eyes, skin, backdrop, drop shadow, lettering or checkerboard."
+      },
+      {
+        "id": "glasses-1",
+        "prompt": "Use case: precise-object-edit. Asset: single transparent PNG eyewear sprite for an almond mascot dress-up editor. Image 1 is the EXACT edit target. Image 2 is the pink heart glasses, reference ONLY for perspective and temple-arm shapes: short far viewer-left arm, long nearer viewer-right arm. Primary edit: brown round glasses. The left arm currently looks like a strange doubled loop: replace ONLY that left doubled loop with ONE clean short temple stub like image 2, emerging outward from behind the far left rim, gently raised and rounded, about 35–50 px visible length, without a loop or second bump. Refine the right temple into the same smooth single continuous upward sweep and rounded downward bend as image 2; retain its existing length and attachment position. No overlapping double arms. STRICT invariants: keep image 1's two lens rims, bridge, colors, highlights, painted outline, every lens contour and center at their EXACT original positions, pixel scale and angle. Preserve the SAME square canvas and all transparent padding, do not recenter, zoom, crop, rotate or resize the glasses. Only change the described exterior temple pixels. Lens interiors and background must remain truly alpha-transparent. The short opposite arm stays OUTSIDE the lens opening, behind the outermost rim, never cuts through an eye. Match the target's warm hand-painted shading and dark outline. Accessory ONLY, no mascot, face, eyes, skin, backdrop, drop shadow, lettering or checkerboard."
+      },
+      {
+        "id": "glasses-4-clean-transparency",
+        "prompt": "Use case: background-extraction. Edit only the alpha transparency of this golden star glasses sprite. Preserve EXACT eyeglass shapes, lens holes, both temples (short left and long right), jewels, shading, canvas size, pixel positions and scale. Remove the faint alpha=1 stray background haze, including the upper left corner. All space outside the illustrated glasses and both lens interiors must be perfectly alpha=0, with only a clean antialiased edge on the object. Do not add a shadow, glow, backdrop, eyes, mascot or text. Keep same square canvas and padding; do not recenter or resize."
+      }
+    ],
+    "fit": "Keep all saved and draft placement values. Add one short far-side temple to red and star glasses; simplify round glasses temples using the heart glasses reference."
+  },
+  "revision_6": {
+    "generator": "built-in image_gen",
+    "template": "top-9-v3.png",
+    "assets": [
+      "top-1-v6.png",
+      "top-2-v6.png",
+      "top-3-v6.png",
+      "top-4-v6.png",
+      "top-5-v6.png",
+      "top-6-v6.png",
+      "top-7-v6.png",
+      "top-8-v6.png",
+      "top-10-v6.png"
+    ],
+    "prompts": [
+      {
+        "id": "top-1",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Plain warm cream cotton. Simple cream binding and subtle soft folds; no stars, jewels, buttons, pockets or gold. Keep this the simplest basic item. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-2",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Navy and ivory horizontal sailor-style stripes flowing across the cape panels. Navy simple binding. No stars or jewels. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-3",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Sage green soft fabric with two small brass buttons down the front and two small flat patch pockets, as a cozy reading vest converted to a cape. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-4",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Peach-orange sweatshirt fabric with a small folded-down hood integrated flat into the cape collar, two cream drawstrings and one flat kangaroo pocket. No hollow hood cavity, no sleeves. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-5",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Cream cable knit texture, ribbed collar and hem, three warm brown buttons and two small patch pockets. Knit cardigan material on the cape silhouette. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-6",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Ochre explorer jacket material, neat flat lapel collar, brass buttons and two flap cargo pockets. Decorative seams are surface details; cape silhouette remains intact. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-7",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Navy sailor fabric, a flat ivory sailor collar with navy stripe, large red ribbon centered on the chest, ivory striped hem. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-8",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Burgundy velvet, thin golden piping, flat lapel details, two small gold buttons and two flat welt pockets. Rich velvet shading. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      },
+      {
+        "id": "top-10",
+        "prompt": "Use case: precise-object-edit. Asset: transparent PNG clothing sprite. Image 1 is the authoritative SHAPE TEMPLATE: the blue constellation cape that already fits our round almond mascot correctly. Image 2 is ONLY a MATERIAL/COLOR/DECORATION reference for a different item. Repaint image 1 into this variant: Elaborate ivory royal cape-coat with golden embroidery and piping, a ruby clasp at center collar, gold jewel buttons, layered ivory and gold scallop trim. Flatten shoulder ornaments into surface embroidery, no separate epaulettes or sleeves. The user cannot fit conventional human shirts and requests ALL garments to use image 1's SAME cape construction. STRICTLY preserve image 1's exact outer silhouette, asymmetric curved top neckline, shoulder drape, curved flared hem, overall width/height, fold directions, panel coverage, perspective, center position, scale, transparent padding and same square canvas. Use the SAME template mask and same neckline-to-hem dimensions; do not recenter, enlarge, crop or move it. Replace blue/gold stars with the new material/decoration, unless specified gold trim. NO human tubular sleeves, no projecting sleeve rectangles, no shoulder holes, no exposed hollow cuffs, no cutouts through the front body. The whole lower body is ONE soft wrapping cape with only the template's short draped side flaps. All front panels must remain opaque solid fabric, never a transparent front split. Retain image 1's hand-painted warm shading and dark brown outlines. This is ONLY the accessory; background and neckline opening truly alpha-transparent. No nut, skin, head, arms, hands, backdrop, shadow cloud, text, labels or checkerboard."
+      }
+    ],
+    "fit": "All nine variants reuse the constellation cape silhouette and canvas placement. Saved user frames are preserved. The editor offers an undoable per-item copy of the current top-9 placement; changes are saved only on Apply."
+  },
+  "retired_items": [
+    {
+      "id": "top-4",
+      "name": "포근한 후드",
+      "reason": "Removed from wardrobe and fitting catalog at user request; historical art and placement files retained."
+    }
+  ]
+}

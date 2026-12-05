@@ -1,0 +1,134 @@
+[
+  {
+    "id": "wig-1",
+    "category": "wig",
+    "name": "밤색 단발",
+    "price": 80
+  },
+  {
+    "id": "wig-2",
+    "category": "wig",
+    "name": "곱슬 파마",
+    "price": 150
+  },
+  {
+    "id": "wig-3",
+    "category": "wig",
+    "name": "라벤더 웨이브",
+    "price": 260
+  },
+  {
+    "id": "wig-4",
+    "category": "wig",
+    "name": "민트 트윈테일",
+    "price": 380
+  },
+  {
+    "id": "wig-5",
+    "category": "wig",
+    "name": "별빛 왕관 머리",
+    "price": 600
+  },
+  {
+    "id": "glasses-1",
+    "category": "glasses",
+    "name": "동그란 안경",
+    "price": 60
+  },
+  {
+    "id": "glasses-2",
+    "category": "glasses",
+    "name": "빨간 뿔테",
+    "price": 120
+  },
+  {
+    "id": "glasses-3",
+    "category": "glasses",
+    "name": "하트 선글라스",
+    "price": 220
+  },
+  {
+    "id": "glasses-4",
+    "category": "glasses",
+    "name": "금빛 별 안경",
+    "price": 350
+  },
+  {
+    "id": "glasses-5",
+    "category": "glasses",
+    "name": "크리스털 날개 안경",
+    "price": 550
+  },
+  {
+    "id": "scarf-1",
+    "category": "scarf",
+    "name": "파란 목도리",
+    "price": 100
+  },
+  {
+    "id": "scarf-2",
+    "category": "scarf",
+    "name": "체크 리본 목도리",
+    "price": 220
+  },
+  {
+    "id": "scarf-3",
+    "category": "scarf",
+    "name": "별빛 케이프 목도리",
+    "price": 450
+  },
+  {
+    "id": "top-1",
+    "category": "top",
+    "name": "크림 티셔츠",
+    "price": 80
+  },
+  {
+    "id": "top-2",
+    "category": "top",
+    "name": "줄무늬 티셔츠",
+    "price": 120
+  },
+  {
+    "id": "top-3",
+    "category": "top",
+    "name": "독서 조끼",
+    "price": 170
+  },
+  {
+    "id": "top-5",
+    "category": "top",
+    "name": "케이블 니트",
+    "price": 300
+  },
+  {
+    "id": "top-6",
+    "category": "top",
+    "name": "탐험가 재킷",
+    "price": 380
+  },
+  {
+    "id": "top-7",
+    "category": "top",
+    "name": "세일러 블라우스",
+    "price": 460
+  },
+  {
+    "id": "top-8",
+    "category": "top",
+    "name": "벨벳 재킷",
+    "price": 560
+  },
+  {
+    "id": "top-9",
+    "category": "top",
+    "name": "별자리 망토 상의",
+    "price": 700
+  },
+  {
+    "id": "top-10",
+    "category": "top",
+    "name": "왕실 드레스 코트",
+    "price": 950
+  }
+]

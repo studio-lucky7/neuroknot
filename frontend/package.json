@@ -34,6 +34,8 @@
   },
   "scripts": {
     "start": "expo start",
+    "fit": "node scripts/start-fit-editor.mjs",
+    "test:fit": "node --test scripts/tests/fit-*.test.*",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
