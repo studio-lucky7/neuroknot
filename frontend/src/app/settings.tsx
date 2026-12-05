@@ -5,11 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/BackButton';
 import { brand } from '@/constants/brand';
-import { useAppState } from '@/lib/app-state';
+import { useAuth } from '@/lib/auth';
 
 // 웹 버전 사이드바의 "더보기" 메뉴 + 하단 로그아웃 버튼을 합친 화면
 export default function SettingsScreen() {
-  const { reset } = useAppState();
+  const { logout } = useAuth();
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: brand.cream }}>
@@ -23,12 +23,12 @@ export default function SettingsScreen() {
           <MenuRow icon={<Settings size={19} color={brand.faint} />} label="세팅" />
           <MenuRow icon={<CircleHelp size={19} color={brand.faint} />} label="고객지원센터" />
           <View className="mx-5 my-2 h-px bg-brand-border" />
-          {/* 계정 기능 전까지는 기기에 저장된 온보딩·학습 기록을 지우고 처음 화면으로 */}
+          {/* 서버 세션을 폐기하고 로그인 화면으로 이동 */}
           <MenuRow
             icon={<LogOut size={19} color={brand.danger} />}
             label="로그아웃"
             danger
-            onPress={reset}
+            onPress={logout}
           />
         </View>
       </ScrollView>

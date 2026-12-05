@@ -14,15 +14,18 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { NutAvatar } from '@/components/NutAvatar';
+import { useAuth } from '@/lib/auth';
 import { DecorCircle } from '@/components/DecorCircle';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { brand } from '@/constants/brand';
-import { useAppState } from '@/lib/app-state';
+import { GOAL_LABELS, readingStreak, useAppState } from '@/lib/app-state';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { studyDone } = useAppState();
-  const streak = studyDone ? 1 : 0; // 연속 학습 기록은 백엔드 연동 후 교체
+  const { studyDone, profile, studiedDays } = useAppState();
+  const { user } = useAuth();
+  const streak = readingStreak(studiedDays); // 연속 학습 기록은 백엔드 연동 후 교체
 
   const dateString = new Date().toLocaleDateString('ko-KR', {
     year: 'numeric',
@@ -81,22 +84,14 @@ export default function DashboardScreen() {
       {/* 3. 캐릭터 · 시작 버튼 */}
       <View className="flex-1 items-center justify-center px-6 pb-8">
         <Animated.View style={[{ width: 200, height: 200, marginBottom: 32 }, floatStyle]}>
-          <Image
-            source={
-              studyDone
-                ? require('@/assets/images/nut-after.png')
-                : require('@/assets/images/nut.png')
-            }
-            style={{ width: '100%', height: '100%' }}
-            contentFit="contain"
-            accessibilityLabel="메인 캐릭터 너트"
-          />
+          <NutAvatar equipped={user?.equipped} size={200} />
         </Animated.View>
 
         <Text className="mb-8 text-xl font-black tracking-tight text-brand-ink">
           {studyDone ? '오늘의 학습 완료했습니다!' : '오늘의 학습을 시작할까요?'}
         </Text>
 
+        {profile && <Text style={{color:brand.muted,textAlign:'center',marginBottom:20,lineHeight:23}}>나의 목표 · {GOAL_LABELS[profile.goal]}{"\n"}하루 {profile.daily_questions}문제, 오늘도 차근차근</Text>}
         <PrimaryButton
           label={studyDone ? '추가 학습하기' : '학습 시작하기'}
           onPress={() => router.push('/reading')}

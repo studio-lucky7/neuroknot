@@ -31,7 +31,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFF9F0",
-          "image": "./assets/images/nut.png",
+          "image": "./assets/wardrobe/nut-base.png",
           "imageWidth": 160
         }
       ]

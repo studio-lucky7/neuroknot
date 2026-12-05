@@ -1,77 +1,33 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-
-// 백엔드가 붙기 전까지 온보딩 선택과 오늘의 학습 여부를 기기에 저장합니다.
-// (웹 버전의 localStorage 'isStudyDone'을 대체)
-const PROFILE_KEY = 'neuroknot:profile';
-const STUDY_DONE_KEY = 'neuroknot:studyDoneOn';
-
+import { createContext, useContext, type ReactNode } from 'react';
+import { request, useAuth } from './auth';
 export type Profile = {
-  categories: string[];
-  level: string;
+ categories: string[];
+ level: string;
+ goal: 'habit'|'understanding'|'knowledge'|'focus';
+ daily_questions: 1|2|3;
+ feedback: 'brief'|'detailed';
 };
-
+export const GOAL_LABELS = {habit:'매일 읽는 습관',understanding:'내용을 정확히 이해하기',knowledge:'새로운 지식 만나기',focus:'집중해서 읽기'};
 type AppState = {
-  ready: boolean;
-  profile: Profile | null;
-  studyDone: boolean;
-  completeOnboarding: (profile: Profile) => Promise<void>;
-  markStudyDone: () => Promise<void>;
-  reset: () => Promise<void>;
+ ready: boolean; profile: Profile | null; studyDone: boolean; studiedDays: string[];
+ completeOnboarding: (profile: Profile)=>Promise<void>;
+ markStudyDone: ()=>Promise<void>;
 };
-
-const AppStateContext = createContext<AppState | null>(null);
-
-// 기기 로컬 날짜 기준 'YYYY-MM-DD'
-function todayKey() {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
+const Context=createContext<AppState|null>(null);
+function todayKey() {const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()); const get=(type:string)=>parts.find(p=>p.type===type)?.value;return get('year')+'-'+get('month')+'-'+get('day');}
+export function readingStreak(days:string[]) {
+ const recorded=new Set(days);const day=new Date(todayKey()+'T12:00:00Z');let count=0;
+ if(!recorded.has(todayKey()))day.setUTCDate(day.getUTCDate()-1);
+ while(recorded.has(day.toISOString().slice(0,10))){count++;day.setUTCDate(day.getUTCDate()-1);}
+ return count;
 }
-
-export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [studyDoneOn, setStudyDoneOn] = useState<string | null>(null);
-
-  useEffect(() => {
-    AsyncStorage.multiGet([PROFILE_KEY, STUDY_DONE_KEY])
-      .then(([[, savedProfile], [, savedDate]]) => {
-        if (savedProfile) setProfile(JSON.parse(savedProfile));
-        setStudyDoneOn(savedDate);
-      })
-      .catch(() => {
-        // 저장소를 못 읽으면 처음 실행한 것처럼 온보딩부터 시작
-      })
-      .finally(() => setReady(true));
-  }, []);
-
-  const value: AppState = {
-    ready,
-    profile,
-    studyDone: studyDoneOn === todayKey(),
-    completeOnboarding: async (next) => {
-      await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(next));
-      setProfile(next);
-    },
-    markStudyDone: async () => {
-      const today = todayKey();
-      await AsyncStorage.setItem(STUDY_DONE_KEY, today);
-      setStudyDoneOn(today);
-    },
-    reset: async () => {
-      await AsyncStorage.multiRemove([PROFILE_KEY, STUDY_DONE_KEY]);
-      setStudyDoneOn(null);
-      setProfile(null);
-    },
-  };
-
-  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
+export function AppStateProvider({children}:{children:ReactNode}) {
+ const {user,token,update}=useAuth();
+ return <Context.Provider value={{
+ ready:true,profile:user?.profile??null,studyDone:user?.study_done_on===todayKey(),studiedDays:user?.study_days??[],
+ completeOnboarding:async(profile)=>{update(await request('/profile',profile,token!));},
+ markStudyDone:async()=>{update(await request('/profile/study-complete',{},token!));},
+ // Learning history belongs to the account; logout does not erase preferences.
+ }}>{children}</Context.Provider>;
 }
-
-export function useAppState() {
-  const state = useContext(AppStateContext);
-  if (!state) throw new Error('useAppState는 AppStateProvider 안에서만 쓸 수 있습니다');
-  return state;
-}
+export function useAppState(){const value=useContext(Context);if(!value)throw new Error('AppStateProvider required');return value;}
