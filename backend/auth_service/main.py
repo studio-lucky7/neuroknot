@@ -5,7 +5,7 @@ import hmac
 import os
 import secrets
 import smtplib
-import sqlite3
+import psycopg
 import time
 import threading
 from collections import defaultdict
@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from typing import Literal
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
+from psycopg.rows import dict_row
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
@@ -34,35 +35,24 @@ CATALOG = json.loads(CATALOG_PATH.read_text()) if CATALOG_PATH.exists() else LEG
 RETIRED_ITEMS = {'top-4'}
 
 def create_app(db_path=None, send_reset=None):
-    database = Path(db_path or os.getenv("AUTH_DB_PATH", str(Path(__file__).resolve().parents[1] / ".local/identity.sqlite3")))
-    database.parent.mkdir(parents=True, exist_ok=True)
+    url = db_path or os.environ["DATABASE_URL"]
+
     @contextmanager
     def db():
-        conn = sqlite3.connect(database, timeout=10)
-        conn.row_factory = sqlite3.Row
-        try:
-            with conn:
-                yield conn
-        finally:
-            conn.close()
+        # 커서를 내준다. 부르는 쪽이 c.execute(...).fetchone() 을 쓰기 때문이다.
+        # psycopg 의 execute 는 커서 자신을 돌려주므로 SQLite 때와 똑같이 쓸 수 있다.
+        # with 블록이 끝나면 커밋하고, 예외가 나면 되돌린 뒤 연결을 닫는다.
+        with psycopg.connect(url, row_factory=dict_row) as conn:
+            with conn.cursor() as cur:
+                yield cur
     with db() as c:
-        c.executescript("""
-        CREATE TABLE IF NOT EXISTS users(email TEXT PRIMARY KEY, password TEXT NOT NULL, coins INTEGER NOT NULL DEFAULT 300, outfit TEXT NOT NULL DEFAULT 'classic');
-        CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, email TEXT NOT NULL, expires REAL NOT NULL);
-        CREATE TABLE IF NOT EXISTS resets(token TEXT PRIMARY KEY, email TEXT NOT NULL, expires REAL NOT NULL);
-        CREATE TABLE IF NOT EXISTS owned(email TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY(email,item));
-        CREATE TABLE IF NOT EXISTS rewards(email TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY(email,day));
-        CREATE TABLE IF NOT EXISTS equipped(email TEXT NOT NULL, category TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY(email,category));
-        CREATE TABLE IF NOT EXISTS preferences(email TEXT PRIMARY KEY, payload TEXT, study_done_on TEXT);
-        CREATE TABLE IF NOT EXISTS study_days(email TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY(email,day));
-        """)
         # Preserve completed onboarding when moving the daily goal from time to question count.
         for row in c.execute('SELECT email,payload FROM preferences WHERE payload IS NOT NULL').fetchall():
             profile=json.loads(row['payload'])
             if 'daily_minutes' in profile:
                 minutes=profile.pop('daily_minutes')
                 profile.setdefault('daily_questions',{5:1,10:2,15:3}.get(minutes,1))
-                c.execute('UPDATE preferences SET payload=? WHERE email=?',(json.dumps(profile),row['email']))
+                c.execute('UPDATE preferences SET payload=%s WHERE email=%s',(json.dumps(profile),row['email']))
     api = FastAPI(title="NeuroKnot 계정·옷장 API")
     api.add_middleware(CORSMiddleware, allow_origins=os.getenv("AUTH_ORIGINS", "http://localhost:8081,http://localhost:19006").split(","), allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
     buckets = defaultdict(list)
@@ -84,34 +74,34 @@ def create_app(db_path=None, send_reset=None):
     def identity(authorization):
         token = (authorization or "").removeprefix("Bearer ")
         with db() as c:
-            row=c.execute("SELECT email FROM sessions WHERE token=? AND expires>?", (digest(token),time.time())).fetchone()
+            row=c.execute("SELECT email FROM sessions WHERE token=%s AND expires>%s", (digest(token),time.time())).fetchone()
         if row is None: raise HTTPException(401, "다시 로그인해 주세요.")
         return row['email']
     def snapshot(email):
         with db() as c:
-            u=dict(c.execute("SELECT email,coins,outfit FROM users WHERE email=?",(email,)).fetchone())
-            u['owned']=['classic']+[r['item'] for r in c.execute("SELECT item FROM owned WHERE email=?",(email,)) if r['item'] not in RETIRED_ITEMS]
-            u['equipped']={r['category']:r['item'] for r in c.execute('SELECT category,item FROM equipped WHERE email=?',(email,)) if r['item'] not in RETIRED_ITEMS}
+            u=dict(c.execute("SELECT email,coins,outfit FROM users WHERE email=%s",(email,)).fetchone())
+            u['owned']=['classic']+[r['item'] for r in c.execute("SELECT item FROM owned WHERE email=%s",(email,)) if r['item'] not in RETIRED_ITEMS]
+            u['equipped']={r['category']:r['item'] for r in c.execute('SELECT category,item FROM equipped WHERE email=%s',(email,)) if r['item'] not in RETIRED_ITEMS}
             if u['outfit'] in RETIRED_ITEMS: u['outfit']='classic'
-            preferences=c.execute('SELECT payload,study_done_on FROM preferences WHERE email=?',(email,)).fetchone()
+            preferences=c.execute('SELECT payload,study_done_on FROM preferences WHERE email=%s',(email,)).fetchone()
             u['profile']=json.loads(preferences['payload']) if preferences and preferences['payload'] else None
             u['study_done_on']=preferences['study_done_on'] if preferences else None
-            u['study_days']=[r['day'] for r in c.execute('SELECT day FROM study_days WHERE email=? ORDER BY day',(email,))]
+            u['study_days']=[r['day'] for r in c.execute('SELECT day FROM study_days WHERE email=%s ORDER BY day',(email,))]
         return u
     def issue(email):
         token=secrets.token_urlsafe(32)
-        with db() as c: c.execute("INSERT INTO sessions VALUES(?,?,?)",(digest(token),email,time.time()+86400*7))
+        with db() as c: c.execute("INSERT INTO sessions VALUES(%s,%s,%s)",(digest(token),email,time.time()+86400*7))
         return {"token":token,"user":snapshot(email)}
     @api.post('/auth/signup', status_code=201)
     def signup(body: Credentials):
         try:
-            with db() as c: c.execute("INSERT INTO users(email,password) VALUES(?,?)",(body.email,hash_password(body.password)))
-        except sqlite3.IntegrityError:
+            with db() as c: c.execute("INSERT INTO users(email,password) VALUES(%s,%s)",(body.email,hash_password(body.password)))
+        except psycopg.errors.UniqueViolation:
             raise HTTPException(409, {"code":"email_exists","message":"이미 가입된 이메일입니다."})
         return issue(body.email)
     @api.post('/auth/login')
     def login(body: Credentials):
-        with db() as c: row=c.execute("SELECT password FROM users WHERE email=?",(body.email,)).fetchone()
+        with db() as c: row=c.execute("SELECT password FROM users WHERE email=%s",(body.email,)).fetchone()
         # Do password work even for absent users.
         stored=row['password'] if row else hash_password('unused')
         if not check_password(body.password,stored) or not row: raise HTTPException(401,"이메일 또는 비밀번호를 확인해 주세요.")
@@ -121,28 +111,28 @@ def create_app(db_path=None, send_reset=None):
         return snapshot(identity(authorization))
     @api.post('/auth/logout')
     def logout(authorization: str | None=Header(default=None)):
-        with db() as c: c.execute("DELETE FROM sessions WHERE token=?",(digest((authorization or '').removeprefix('Bearer ')),))
+        with db() as c: c.execute("DELETE FROM sessions WHERE token=%s",(digest((authorization or '').removeprefix('Bearer ')),))
         return {"ok":True}
     @api.post('/profile')
     def save_profile(body: Preferences, authorization: str | None=Header(default=None)):
         email=identity(authorization)
         with db() as c:
-            c.execute('INSERT INTO preferences(email,payload) VALUES(?,?) ON CONFLICT(email) DO UPDATE SET payload=excluded.payload',(email,body.model_dump_json()))
+            c.execute('INSERT INTO preferences(email,payload) VALUES(%s,%s) ON CONFLICT(email) DO UPDATE SET payload=excluded.payload',(email,body.model_dump_json()))
         return snapshot(email)
     @api.post('/profile/study-complete')
     def study_complete(authorization: str | None=Header(default=None)):
         email=identity(authorization)
         day=datetime.now(ZoneInfo('Asia/Seoul')).date().isoformat()
         with db() as c:
-            c.execute('INSERT INTO preferences(email,study_done_on) VALUES(?,?) ON CONFLICT(email) DO UPDATE SET study_done_on=excluded.study_done_on',(email,day))
-            c.execute('INSERT OR IGNORE INTO study_days(email,day) VALUES(?,?)',(email,day))
+            c.execute('INSERT INTO preferences(email,study_done_on) VALUES(%s,%s) ON CONFLICT(email) DO UPDATE SET study_done_on=excluded.study_done_on',(email,day))
+            c.execute('INSERT INTO study_days(email,day) VALUES(%s,%s) ON CONFLICT DO NOTHING',(email,day))
         return snapshot(email)
     @api.post('/auth/forgot-password')
     def forgot(body: Email):
-        with db() as c: exists=c.execute("SELECT 1 FROM users WHERE email=?",(body.email,)).fetchone()
+        with db() as c: exists=c.execute("SELECT 1 FROM users WHERE email=%s",(body.email,)).fetchone()
         if exists:
             with db() as c:
-                recent=c.execute('SELECT 1 FROM resets WHERE email=? AND expires>?',(body.email,time.time()+540)).fetchone()
+                recent=c.execute('SELECT 1 FROM resets WHERE email=%s AND expires>%s',(body.email,time.time()+540)).fetchone()
             if recent: raise HTTPException(429,'재발송은 60초 후에 가능해요.')
             token=secrets.token_urlsafe(32)
             if send_reset: send_reset(body.email,token)
@@ -151,18 +141,18 @@ def create_app(db_path=None, send_reset=None):
                 except (smtplib.SMTPException,OSError):
                     raise HTTPException(503,'메일 발송이 지연되고 있어요. 잠시 후 다시 시도해 주세요.') from None
             with db() as c:
-                c.execute("DELETE FROM resets WHERE email=?",(body.email,))
-                c.execute("INSERT INTO resets VALUES(?,?,?)",(digest(token),body.email,time.time()+600))
+                c.execute("DELETE FROM resets WHERE email=%s",(body.email,))
+                c.execute("INSERT INTO resets VALUES(%s,%s,%s)",(digest(token),body.email,time.time()+600))
         return {"message":"가입된 이메일이라면 재설정 코드를 보냈습니다.", "expires_in":600}
     @api.post('/auth/reset-password')
     def reset(body: Reset):
         with db() as c:
-            c.execute('BEGIN IMMEDIATE')
-            row=c.execute("SELECT email FROM resets WHERE token=? AND expires>?",(digest(body.token),time.time())).fetchone()
+            # 같은 재설정 토큰이 동시에 두 번 쓰이지 않게 그 줄을 잠근다.
+            row=c.execute("SELECT email FROM resets WHERE token=%s AND expires>%s FOR UPDATE",(digest(body.token),time.time())).fetchone()
             if not row: raise HTTPException(400,"코드가 만료되었거나 올바르지 않습니다.")
-            c.execute("UPDATE users SET password=? WHERE email=?",(hash_password(body.password),row['email']))
-            c.execute("DELETE FROM resets WHERE email=?",(row['email'],))
-            c.execute("DELETE FROM sessions WHERE email=?",(row['email'],))
+            c.execute("UPDATE users SET password=%s WHERE email=%s",(hash_password(body.password),row['email']))
+            c.execute("DELETE FROM resets WHERE email=%s",(row['email'],))
+            c.execute("DELETE FROM sessions WHERE email=%s",(row['email'],))
         return {"ok":True}
     @api.get('/wardrobe')
     def wardrobe(authorization: str | None=Header(default=None)):
@@ -173,15 +163,16 @@ def create_app(db_path=None, send_reset=None):
         item=next((i for i in CATALOG if i['id']==body.item_id),None)
         if not item: raise HTTPException(404,"없는 의상입니다.")
         with db() as c:
-            c.execute('BEGIN IMMEDIATE')
-            owned=body.item_id=='classic' or c.execute("SELECT 1 FROM owned WHERE email=? AND item=?",(email,body.item_id)).fetchone()
+            # 177~181행이 "읽고 → 차감하고 → 기록"하므로 그 사이를 잠근다.
+            c.execute('SELECT 1 FROM users WHERE email=%s FOR UPDATE',(email,))
+            owned=body.item_id=='classic' or c.execute("SELECT 1 FROM owned WHERE email=%s AND item=%s",(email,body.item_id)).fetchone()
             if not owned:
-                changed=c.execute("UPDATE users SET coins=coins-? WHERE email=? AND coins>=?",(item['price'],email,item['price'])).rowcount
+                changed=c.execute("UPDATE users SET coins=coins-%s WHERE email=%s AND coins>=%s",(item['price'],email,item['price'])).rowcount
                 if not changed: raise HTTPException(409,"코인이 부족합니다.")
-                c.execute("INSERT INTO owned VALUES(?,?)",(email,body.item_id))
-            c.execute("UPDATE users SET outfit=? WHERE email=?",(body.item_id,email))
+                c.execute("INSERT INTO owned VALUES(%s,%s)",(email,body.item_id))
+            c.execute("UPDATE users SET outfit=%s WHERE email=%s",(body.item_id,email))
             if 'category' in item:
-                c.execute('INSERT INTO equipped VALUES(?,?,?) ON CONFLICT(email,category) DO UPDATE SET item=excluded.item',(email,item['category'],body.item_id))
+                c.execute('INSERT INTO equipped VALUES(%s,%s,%s) ON CONFLICT(email,category) DO UPDATE SET item=excluded.item',(email,item['category'],body.item_id))
         return snapshot(email)
     @api.post('/wardrobe/unequip')
     def unequip(body: Category, authorization: str | None=Header(default=None)):
@@ -189,7 +180,7 @@ def create_app(db_path=None, send_reset=None):
         if body.category not in ('wig','glasses','scarf','top'):
             raise HTTPException(422,'없는 부위입니다.')
         with db() as c:
-            c.execute('DELETE FROM equipped WHERE email=? AND category=?',(email,body.category))
+            c.execute('DELETE FROM equipped WHERE email=%s AND category=%s',(email,body.category))
         return snapshot(email)
     @api.post('/wardrobe/equip-set')
     def equip_set(body: OutfitSet, authorization: str | None=Header(default=None)):
@@ -200,14 +191,15 @@ def create_app(db_path=None, send_reset=None):
         if len({i['category'] for i in selected})!=len(selected):
             raise HTTPException(422,'한 부위에는 하나의 아이템만 선택할 수 있어요.')
         with db() as c:
-            c.execute('BEGIN IMMEDIATE')
-            owned={r['item'] for r in c.execute('SELECT item FROM owned WHERE email=?',(email,))}
+            # 코인이 두 번 빠지지 않게 이 사용자 줄을 먼저 잠근다.
+            c.execute('SELECT 1 FROM users WHERE email=%s FOR UPDATE',(email,))
+            owned={r['item'] for r in c.execute('SELECT item FROM owned WHERE email=%s',(email,))}
             total=sum(i['price'] for i in selected if i['id'] not in owned)
-            if not c.execute('UPDATE users SET coins=coins-? WHERE email=? AND coins>=?',(total,email,total)).rowcount:
+            if not c.execute('UPDATE users SET coins=coins-%s WHERE email=%s AND coins>=%s',(total,email,total)).rowcount:
                 raise HTTPException(409,'코인이 부족합니다.')
             for item in selected:
-                c.execute('INSERT OR IGNORE INTO owned VALUES(?,?)',(email,item['id']))
-                c.execute('INSERT INTO equipped VALUES(?,?,?) ON CONFLICT(email,category) DO UPDATE SET item=excluded.item',(email,item['category'],item['id']))
+                c.execute('INSERT INTO owned VALUES(%s,%s) ON CONFLICT DO NOTHING',(email,item['id']))
+                c.execute('INSERT INTO equipped VALUES(%s,%s,%s) ON CONFLICT(email,category) DO UPDATE SET item=excluded.item',(email,item['category'],item['id']))
         return snapshot(email)
     return api
 

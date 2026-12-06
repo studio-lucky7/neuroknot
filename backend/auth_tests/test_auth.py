@@ -1,13 +1,40 @@
+import os
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
+
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from auth_service.main import create_app
+
+# 본 DB(neuroknot)를 쓰면 지문 588편이 TRUNCATE 로 날아간다. 반드시 테스트 전용 DB 를 쓴다.
+TEST_URL = os.getenv(
+    "TEST_DATABASE_URL",
+    "postgresql://neuroknot:neuroknot_dev@localhost:5433/neuroknot_test",
+)
+
+TABLES = "users, sessions, resets, owned, rewards, equipped, preferences, study_days"
+
+
+@contextmanager
+def raw():
+    """테스트가 DB 를 직접 들여다보거나 값을 심을 때 쓴다."""
+    with psycopg.connect(TEST_URL) as conn:
+        with conn.cursor() as cur:
+            yield cur
+
+
 @pytest.fixture
-def setup(tmp_path):
+def setup():
     mail=[]
-    api=create_app(tmp_path/'users.sqlite3',lambda email,token:mail.append((email,token)))
+    # SQLite 때는 tmp_path 가 테스트마다 새 폴더라 저절로 격리됐다.
+    # PostgreSQL 은 DB 하나를 같이 쓰므로 테스트를 시작할 때마다 비운다.
+    with psycopg.connect(TEST_URL, autocommit=True) as conn:
+        conn.execute(f"TRUNCATE {TABLES}")
+    api=create_app(TEST_URL,lambda email,token:mail.append((email,token)))
     return TestClient(api),mail,api
 
 def signup(c,email='User@example.com',password='a'):
@@ -48,12 +75,11 @@ def test_wardrobe_purchase_owned_and_insufficient(setup):
 def test_persistence_and_hashed_storage(setup,tmp_path):
     c,_,_=setup
     token=signup(c).json()['token']
-    import sqlite3
-    with sqlite3.connect(tmp_path/'users.sqlite3') as db:
+    with raw() as db:
         stored=db.execute('SELECT password FROM users').fetchone()[0]
         assert stored!='a'
         assert db.execute('SELECT token FROM sessions').fetchone()[0]!=token
-    reopened=TestClient(create_app(tmp_path/'users.sqlite3'))
+    reopened=TestClient(create_app(TEST_URL))
     assert reopened.get('/auth/me',headers={'Authorization':'Bearer '+token}).status_code==200
     assert reopened.post('/auth/logout',headers={'Authorization':'Bearer '+token}).status_code==200
     assert reopened.get('/auth/me',headers={'Authorization':'Bearer '+token}).status_code==401
@@ -81,11 +107,10 @@ def test_catalog_slots_and_prices(setup):
 def test_retired_hoodie_is_hidden_and_cannot_be_purchased(setup,tmp_path):
     c,_,_=setup
     h={'Authorization':'Bearer '+signup(c).json()['token']}
-    import sqlite3
-    with sqlite3.connect(tmp_path/'users.sqlite3') as db:
-        db.execute('INSERT INTO owned VALUES(?,?)',('user@example.com','top-4'))
-        db.execute('INSERT INTO equipped VALUES(?,?,?)',('user@example.com','top','top-4'))
-        db.execute('UPDATE users SET outfit=?',('top-4',))
+    with raw() as db:
+        db.execute('INSERT INTO owned VALUES(%s,%s)',('user@example.com','top-4'))
+        db.execute('INSERT INTO equipped VALUES(%s,%s,%s)',('user@example.com','top','top-4'))
+        db.execute('UPDATE users SET outfit=%s',('top-4',))
     user=c.get('/auth/me',headers=h).json()
     assert user['outfit']=='classic'
     assert user['equipped']=={}
@@ -93,7 +118,7 @@ def test_retired_hoodie_is_hidden_and_cannot_be_purchased(setup,tmp_path):
     assert c.post('/wardrobe/equip',json={'item_id':'top-4'},headers=h).status_code==404
     assert c.post('/wardrobe/equip-set',json={'item_ids':['top-4']},headers=h).status_code==422
     assert c.get('/auth/me',headers=h).json()['coins']==300
-    with sqlite3.connect(tmp_path/'users.sqlite3') as db:
+    with raw() as db:
         assert db.execute('SELECT item FROM owned').fetchone()[0]=='top-4'
 
 def test_expired_reset_and_resend_limit(setup,tmp_path):
@@ -101,8 +126,7 @@ def test_expired_reset_and_resend_limit(setup,tmp_path):
     signup(c)
     assert c.post('/auth/forgot-password',json={'email':'user@example.com'}).status_code==200
     assert c.post('/auth/forgot-password',json={'email':'user@example.com'}).status_code==429
-    import sqlite3
-    with sqlite3.connect(tmp_path/'users.sqlite3') as db: db.execute('UPDATE resets SET expires=0')
+    with raw() as db: db.execute('UPDATE resets SET expires=0')
     assert c.post('/auth/reset-password',json={'token':mail[0][1],'password':'b'}).status_code==400
     assert c.post('/auth/login',json={'email':'user@example.com','password':'a'}).status_code==200
 
@@ -134,7 +158,7 @@ def test_preferences_survive_login_and_keep_account_isolation(setup,tmp_path):
     c.post('/profile/study-complete',json={},headers=h)
     assert len(c.get('/auth/me',headers=h).json()['study_days'])==1
     assert c.post('/auth/login',json={'email':'user@example.com','password':'a'}).json()['user']['profile']==profile
-    reopened=TestClient(create_app(tmp_path/'users.sqlite3'))
+    reopened=TestClient(create_app(TEST_URL))
     assert reopened.get('/auth/me',headers=h).json()['profile']==profile
     other=signup(c,'other@example.com').json()
     assert other['user']['profile'] is None and other['user']['study_days']==[]
@@ -144,13 +168,12 @@ def test_preferences_survive_login_and_keep_account_isolation(setup,tmp_path):
 
 def test_old_time_goal_migrates_without_repeating_onboarding(setup,tmp_path):
     import json
-    import sqlite3
     c,_,_=setup
     h={'Authorization':'Bearer '+signup(c).json()['token']}
     profile={'categories':['comp_tech'],'level':'cruising','goal':'habit','daily_minutes':10,'feedback':'brief'}
-    with sqlite3.connect(tmp_path/'users.sqlite3') as db:
-        db.execute('INSERT INTO preferences(email,payload,study_done_on) VALUES(?,?,?)',('user@example.com',json.dumps(profile),'2026-12-01'))
-    reopened=TestClient(create_app(tmp_path/'users.sqlite3'))
+    with raw() as db:
+        db.execute('INSERT INTO preferences(email,payload,study_done_on) VALUES(%s,%s,%s)',('user@example.com',json.dumps(profile),'2026-12-01'))
+    reopened=TestClient(create_app(TEST_URL))
     user=reopened.get('/auth/me',headers=h).json()
     assert user['profile']['daily_questions']==2
     assert 'daily_minutes' not in user['profile']

@@ -15,13 +15,16 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Double,
     ForeignKey,
     Index,
+    Integer,
     SmallInteger,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -92,3 +95,98 @@ class PassageChunk(Base):
     embedding: Mapped[list[float] | None] = mapped_column(Vector(1024))
 
     passage: Mapped[Passage] = relationship(back_populates="chunks")
+
+# ─────────────────────────────────────────────────────────────────────
+# 계정·옷장 테이블 8개.
+# auth_service/main.py 가 CREATE TABLE IF NOT EXISTS 로 직접 만들던 것을
+# 여기로 옮겼다. 그래야 Alembic 이 전체 스키마를 알고,
+# autogenerate 가 이 테이블들을 "모르는 것"으로 보고 지우려 하지 않는다.
+#
+# 원래 정의를 그대로 옮긴다. 외래키는 원본에 없었으므로 추가하지 않는다.
+# (구조만 옮기는 작업이라 동작을 바꾸지 않는다. 외래키는 별도로 다룬다.)
+# ─────────────────────────────────────────────────────────────────────
+
+
+class User(Base):
+    """계정 하나."""
+
+    __tablename__ = "users"
+
+    email: Mapped[str] = mapped_column(Text, primary_key=True)
+    password: Mapped[str] = mapped_column(Text, nullable=False)
+    coins: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("300"))
+    outfit: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'classic'")
+    )
+
+
+class AuthSession(Base):
+    """로그인 토큰. expires 는 time.time() 값이다."""
+
+    __tablename__ = "sessions"
+
+    token: Mapped[str] = mapped_column(Text, primary_key=True)
+    email: Mapped[str] = mapped_column(Text, nullable=False)
+    # SQLite 의 REAL 은 8바이트지만 PostgreSQL 의 REAL 은 4바이트다.
+    # 4바이트로는 time.time() 열 자리를 못 담아 100초 넘게 어긋난다. Double 로 둔다.
+    expires: Mapped[float] = mapped_column(Double, nullable=False)
+
+
+class PasswordReset(Base):
+    """비밀번호 재설정 토큰."""
+
+    __tablename__ = "resets"
+
+    token: Mapped[str] = mapped_column(Text, primary_key=True)
+    email: Mapped[str] = mapped_column(Text, nullable=False)
+    expires: Mapped[float] = mapped_column(Double, nullable=False)
+
+
+class Owned(Base):
+    """가진 옷."""
+
+    __tablename__ = "owned"
+
+    email: Mapped[str] = mapped_column(Text, primary_key=True)
+    item: Mapped[str] = mapped_column(Text, primary_key=True)
+
+
+class Reward(Base):
+    """날마다 받는 보상을 이미 받았는지."""
+
+    __tablename__ = "rewards"
+
+    email: Mapped[str] = mapped_column(Text, primary_key=True)
+    day: Mapped[str] = mapped_column(Text, primary_key=True)
+
+
+class Equipped(Base):
+    """부위별로 입고 있는 옷. category 는 wig/glasses/scarf/top."""
+
+    __tablename__ = "equipped"
+
+    email: Mapped[str] = mapped_column(Text, primary_key=True)
+    category: Mapped[str] = mapped_column(Text, primary_key=True)
+    item: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class Preference(Base):
+    """온보딩에서 고른 것. payload 는 JSON 문자열이다.
+
+    관심사 최대 3개와 수준(level)이 여기 들어 있다. 추천이 읽는다.
+    """
+
+    __tablename__ = "preferences"
+
+    email: Mapped[str] = mapped_column(Text, primary_key=True)
+    payload: Mapped[str | None] = mapped_column(Text)
+    study_done_on: Mapped[str | None] = mapped_column(Text)
+
+
+class StudyDay(Base):
+    """공부한 날. YYYY-MM-DD 문자열."""
+
+    __tablename__ = "study_days"
+
+    email: Mapped[str] = mapped_column(Text, primary_key=True)
+    day: Mapped[str] = mapped_column(Text, primary_key=True)
