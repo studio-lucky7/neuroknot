@@ -1,0 +1,48 @@
+# 세 사람이 똑같은 데이터베이스를 쓰기 위한 설정입니다. (협업 가이드 6절)
+#
+#   docker compose up -d      띄우기
+#   docker compose ps         상태 보기
+#   docker compose down       내리기 (데이터는 남습니다)
+#   docker compose down -v    데이터까지 지우기
+#
+# pgvector/pgvector 이미지는 PostgreSQL 에 벡터 확장이 미리 들어 있습니다.
+# postgres 공식 이미지를 쓰면 확장을 직접 컴파일해야 합니다.
+#
+# 태그를 0.8.7-pg17 로 못 박은 이유: `pg17` 같은 짧은 태그는 pgvector 가 올라가면
+# 다른 이미지를 가리킵니다. 그러면 사람마다 다른 버전을 받게 되어
+# "내 컴퓨터에선 되는데" 가 시작됩니다. 환경을 같게 하려고 도커를 쓰는 것이므로
+# 태그도 고정합니다.
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg17
+    container_name: neuroknot-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: neuroknot
+      POSTGRES_PASSWORD: neuroknot_dev   # 개발용입니다. 배포에는 절대 쓰지 않습니다.
+      POSTGRES_DB: neuroknot
+      # 정렬 기준을 C(바이트 순서)로 고정한다.
+      # PostgreSQL 의 텍스트 정렬은 운영체제의 로케일 라이브러리에 의존하는데,
+      # 그 버전이 다르면 같은 데이터가 사람마다 다르게 정렬되고 인덱스가 깨진 것처럼
+      # 동작한다. 환경을 같게 하려고 도커를 쓰는 것이므로 여기도 고정한다.
+      # 한글이 사전순으로 정렬되지 않지만, 추천은 벡터 유사도 순이라 영향이 없다.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      # 맥에 네이티브 PostgreSQL 18 이 5432 를 쓰고 있어서(부팅마다 자동 실행)
+      # 바깥 포트를 5433 으로 뺀다. 컨테이너 안은 그대로 5432 다.
+      # 접속: postgresql://neuroknot:neuroknot_dev@localhost:5433/neuroknot
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # 컨테이너를 처음 만들 때 이 폴더의 .sql 이 한 번 실행됩니다.
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # 다른 서비스가 "DB 준비됨"을 기다릴 수 있게 합니다.
+      test: ["CMD-SHELL", "pg_isready -U neuroknot -d neuroknot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db_data:
