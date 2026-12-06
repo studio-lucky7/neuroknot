@@ -6,3 +6,5 @@ google-genai              # 카테고리 분류
 python-dotenv             # .env 에서 키 읽기
 sentence-transformers     # 임베딩 (로컬 모델 실행)
 numpy                     # 임베딩 벡터 계산
+psycopg[binary]           # PostgreSQL 접속
+pgvector                  # 벡터 컬럼 변환
