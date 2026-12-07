@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import {
   Check,
@@ -11,8 +12,8 @@ import {
   Star,
   X,
 } from 'lucide-react-native';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,12 +24,23 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { brand } from '@/constants/brand';
 import { categoryLabel } from '@/constants/categories';
 import { useAppState } from '@/lib/app-state';
+import { ApiError, useAuth } from '@/lib/auth';
+import {
+  PREDICTION_DEMO,
+  prediction,
+  predictionError,
+  type Explanation,
+  type Exposure,
+  type QuizQuestion,
+  type StudyAnswer,
+  type UnavailableReason,
+} from '@/lib/prediction';
+import { orderedStudyAnswers, recoverStudyCompletion, submissionKey } from '@/lib/study-session';
 import {
   getTodayStudy,
   SKILL_LABELS,
   whyWrong,
   type Passage,
-  type Question,
   type Study,
 } from '@/lib/study';
 
@@ -41,69 +53,287 @@ const PEEK_TOP_OFFSET = 88;
 type Mode = 'reading' | 'quiz' | 'explanation' | 'summary';
 
 export default function ReadingScreen() {
-  const router = useRouter();
-  const { profile, markStudyDone } = useAppState();
-  // 화면을 연 동안에는 지문이 바뀌지 않도록 처음 한 번만 고른다
-  const [study] = useState<Study>(() => {
-    const today = getTodayStudy(profile?.categories ?? []);
-    return { ...today, questions: today.questions.slice(0, profile?.daily_questions ?? 1) };
-  });
-  const { passage, questions } = study;
+  return PREDICTION_DEMO ? <DemoReading /> : <ConnectedReading />;
+}
 
-  const [mode, setMode] = useState<Mode>('reading');
-  const [current, setCurrent] = useState(0);
+const LAST_EXPOSURE = 'prediction:last-exposure';
+
+function ConnectedReading() {
+  const { token, expireSession } = useAuth();
+  const [load, setLoad] = useState({ revision: 0, next: false });
+  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'empty' | 'error'; exposure?: Exposure; error?: string; unavailable?: UnavailableReason | null }>({ status: 'loading' });
+  const plan = useRef<string | null>(null);
+
+  const reload = (next: boolean) => {
+    setState({ status: 'loading' });
+    setLoad((previous) => ({ revision: previous.revision + 1, next }));
+  };
+
+  const nextPassage = () => {
+    plan.current = null;
+    reload(true);
+  };
+
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    const client = prediction(token);
+    let unavailable: UnavailableReason | null = null;
+    async function open() {
+      const current = await client.current();
+      if (current !== null) {
+        if (active) plan.current = null;
+        return current;
+      }
+      if (!load.next) {
+        // The server authorizes every lookup, including a saved ID from another login.
+        const saved = await AsyncStorage.getItem(LAST_EXPOSURE).catch(() => null);
+        if (saved) {
+          try {
+            const previous = await client.getExposure(saved);
+            if (!previous.abandoned) {
+              if (active) plan.current = null;
+              return previous;
+            }
+          } catch (error) {
+            if (!(error instanceof ApiError) || error.status !== 404) throw error;
+          }
+        }
+      }
+      if (!plan.current) {
+        const recommendation = await client.recommend();
+        unavailable = recommendation.unavailable_reason ?? null;
+        if (!active || !recommendation.quiz) return null;
+        plan.current = recommendation.quiz.plan_token;
+      }
+      const exposure = await client.confirm(plan.current);
+      if (active) plan.current = null;
+      return exposure;
+    }
+    void open().then(async (opened) => {
+      if (!active) return;
+      const exposure = opened ? await recoverStudyCompletion(opened, client.complete) : null;
+      if (!active) return;
+      if (exposure) await AsyncStorage.setItem(LAST_EXPOSURE, exposure.exposure_id).catch(() => {});
+      if (active) setState(exposure ? { status: 'ready', exposure } : { status: 'empty', unavailable });
+    }).catch((error) => {
+      if (!active) return;
+      if (error instanceof ApiError) {
+        if (error.status === 401) { expireSession(token); return; }
+        if (error.code === 'plan_expired' || error.code === 'plan_changed' || error.code === 'invalid_plan') {
+          plan.current = null;
+        }
+      }
+      setState({ status: 'error', error: predictionError(error) });
+    });
+    return () => { active = false; };
+  }, [expireSession, load, token]);
+
+  const exposure = state.exposure;
+  if (!token || !exposure || state.status !== 'ready') {
+    const emptyMessage = state.unavailable === 'already_seen'
+      ? '현재 제공된 지문을 모두 읽었거나 건너뛰었어요.'
+      : state.unavailable === 'catalog_empty'
+        ? '아직 풀 수 있는 문항이 발행되지 않았어요.'
+        : '현재 풀 수 있는 새 지문이 없어요.';
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: brand.cream }} className="px-5 pt-3">
+        <BackButton />
+        <View className="flex-1 items-center justify-center gap-5">
+          <Text accessibilityRole={state.status === 'error' ? 'alert' : 'text'} className="text-center text-base font-bold text-brand-ink">
+            {state.status === 'error' ? state.error : state.status === 'empty' ? emptyMessage : '학습 기록을 불러오는 중이에요…'}
+          </Text>
+          {(state.status === 'error' || state.status === 'empty') && (
+            <PrimaryButton label="다시 시도" onPress={() => reload(load.next)} />
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const client = prediction(token);
+  const call = async <T,>(action: () => Promise<T>) => {
+    try { return await action(); } catch (error) {
+      if (error instanceof ApiError && error.status === 401) expireSession(token);
+      throw error;
+    }
+  };
+  const quiz = exposure.quiz;
+  return (
+    <ReadingFlow
+      key={`${exposure.exposure_id}:${load.revision}`}
+      passage={{
+        id: quiz.passage_id, body: quiz.passage_body, title: quiz.title ?? '읽기 지문',
+        category: quiz.category ?? '', source: quiz.source ?? '', source_url: quiz.source_url ?? '',
+        license: quiz.license ?? '',
+      }}
+      difficulty={quiz.difficulty ?? undefined}
+      questions={quiz.questions}
+      initialAnswers={exposure.answers}
+      initiallyCompleted={exposure.completed}
+      submit={(question, slot, index) => call(() => client.submit(exposure.exposure_id, question.item_id, submissionKey(exposure.exposure_id, slot), index))}
+      getExplanations={async () => (await call(() => client.explanations(exposure.exposure_id))).items}
+      abandon={async () => {
+        await call(() => client.abandon(exposure.exposure_id));
+        await AsyncStorage.removeItem(LAST_EXPOSURE).catch(() => {});
+        nextPassage();
+      }}
+      refresh={() => reload(false)}
+      dismiss={() => { void AsyncStorage.removeItem(LAST_EXPOSURE).catch(() => {}); }}
+      next={nextPassage}
+    />
+  );
+}
+
+function DemoReading() {
+  const { profile } = useAppState();
+  const [study] = useState<Study>(() => getTodayStudy(profile?.categories ?? []));
+  const questions = study.questions.slice(0, profile?.daily_questions ?? 1).map((question, i) => ({
+    ...question, item_id: String(i),
+  }));
+  return (
+    <ReadingFlow
+      passage={study.passage}
+      difficulty={study.difficulty}
+      questions={questions}
+      initialAnswers={[]}
+      demo
+      submit={(_question, slot, index) => Promise.resolve({ is_correct: questions[slot].answer_index === index })}
+      getExplanations={() => Promise.resolve(questions)}
+    />
+  );
+}
+
+type ReadingFlowProps = {
+  passage: Passage;
+  difficulty?: number;
+  questions: QuizQuestion[];
+  initialAnswers: StudyAnswer[];
+  initiallyCompleted?: boolean;
+  demo?: boolean;
+  submit: (question: QuizQuestion, slot: number, choice: number) => Promise<{ is_correct: boolean }>;
+  getExplanations: () => Promise<Explanation[]>;
+  abandon?: () => Promise<void>;
+  refresh?: () => void;
+  dismiss?: () => void;
+  next?: () => void;
+};
+
+function ReadingFlow({
+  passage, difficulty, questions, initialAnswers, initiallyCompleted, demo,
+  submit, getExplanations, abandon, refresh, dismiss, next,
+}: ReadingFlowProps) {
+  const router = useRouter();
+  const firstUnanswered = orderedStudyAnswers(questions, initialAnswers).findIndex((answer) => !answer);
+  const [mode, setMode] = useState<Mode>(initiallyCompleted ? 'summary' : initialAnswers.length ? 'quiz' : 'reading');
+  const [current, setCurrent] = useState(Math.max(0, firstUnanswered));
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  // 문항마다 처음 고른 답 (다시 풀기 없음: 첫 응답이 실력 추정에 쓰인다)
-  const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
+  const [answers, setAnswers] = useState<StudyAnswer[]>(initialAnswers);
+  const [explanations, setExplanations] = useState<Explanation[] | null>(null);
   const [showResult, setShowResult] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [needsRefresh, setNeedsRefresh] = useState(false);
+  const [confirmAbandon, setConfirmAbandon] = useState(false);
+  const submittedChoice = useRef<number | null>(null);
+  const inFlight = useRef(false);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const question = questions[current];
   const isLast = current === questions.length - 1;
-  const finished = answers.every((a) => a !== null);
-  const isCorrect = answers[current] === question.answer_index;
+  const answered = orderedStudyAnswers(questions, answers);
+  const shownAnswer = answered[current];
+  const finished = answered.every(Boolean);
+  const explanation = explanations?.find((item) => item.item_id === question.item_id);
+  const isCorrect = shownAnswer?.is_correct === true;
 
   const scrollToTop = () => scrollRef.current?.scrollTo({ y: 0, animated: false });
 
-  // 채점은 백엔드 연동 후 서버에서 (정답을 앱으로 내려보내지 않도록)
-  const handleCheckAnswer = () => {
-    if (selectedIndex === null) return;
-    setAnswers((prev) => prev.map((a, i) => (i === current ? selectedIndex : a)));
-    setShowResult(true);
-  };
-
-  const openExplanation = () => {
-    setShowResult(false);
-    setMode('explanation');
-    scrollToTop();
+  const handleCheckAnswer = async () => {
+    if (selectedIndex === null || inFlight.current || shownAnswer || confirmAbandon) return;
+    const choice = submittedChoice.current ?? selectedIndex;
+    submittedChoice.current = choice;
+    inFlight.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const grade = await submit(question, current, choice);
+      setAnswers((previous) => [...previous, { item_id: question.item_id, choice_index: choice, is_correct: grade.is_correct }]);
+      submittedChoice.current = null;
+      setShowResult(true);
+    } catch (reason) {
+      setError(predictionError(reason));
+      if (reason instanceof ApiError && reason.status === 409) setNeedsRefresh(true);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
   };
 
   const goNext = () => {
     setShowResult(false);
     setSelectedIndex(null);
-    if (isLast) {
+    setError('');
+    const remaining = answered.findIndex((answer) => !answer);
+    if (remaining === -1) {
       setMode('summary');
     } else {
-      setCurrent(current + 1);
+      setCurrent(remaining);
       setMode('quiz');
     }
     scrollToTop();
   };
 
-  const reviewQuestion = (index: number) => {
-    setCurrent(index);
-    setMode('explanation');
-    scrollToTop();
+  const reviewQuestion = async (index: number) => {
+    if ((!finished && !demo) || inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setShowResult(false);
+    setError('');
+    try {
+      const items = explanations ?? await getExplanations();
+      if (!items.some((item) => item.item_id === questions[index].item_id)) {
+        setError('이 문항의 해설을 아직 불러올 수 없어요.');
+        return;
+      }
+      setExplanations(items);
+      setCurrent(index);
+      setMode('explanation');
+      scrollToTop();
+    } catch (reason) {
+      setError(predictionError(reason));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
   };
 
-  // 학습 완료 기록 후 학습 탭으로 복귀
-  const handleFinishStudy = async () => {
-    try { await markStudyDone(); } catch { Alert.alert("저장하지 못했어요", "연결을 확인하고 학습 완료를 다시 눌러 주세요."); return; }
+  const skipPassage = async () => {
+    if (!abandon || inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await abandon();
+    } catch (reason) {
+      setError(predictionError(reason));
+      if (reason instanceof ApiError && reason.status === 409) {
+        setConfirmAbandon(false);
+        refresh?.();
+      }
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+
+  const handleFinishStudy = () => {
+    dismiss?.();
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };
 
-  const nextLabel = isLast ? '결과 보기' : '다음 문제';
+  const nextLabel = finished || isLast ? '결과 보기' : '다음 문제';
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: brand.cream }}>
@@ -114,28 +344,28 @@ export default function ReadingScreen() {
         <BackButton />
         <View className="items-center">
           <Text className="mb-1 text-lg font-black tracking-[2px] text-brand-gold">
-            {categoryLabel(passage.category)}
+            {demo ? '데모 학습' : categoryLabel(passage.category) || '읽기 학습'}
           </Text>
-          <View
+          {difficulty !== undefined && <View
             className="flex-row gap-0.5"
             accessible
-            accessibilityLabel={`난이도 5점 만점에 ${study.difficulty}점`}>
+            accessibilityLabel={`난이도 5점 만점에 ${difficulty}점`}>
             {Array.from({ length: 5 }, (_, i) => (
               <Star
                 key={i}
                 size={14}
                 color={brand.gold}
-                fill={i < study.difficulty ? brand.gold : 'transparent'}
+                fill={i < difficulty ? brand.gold : 'transparent'}
                 strokeWidth={2.5}
               />
             ))}
-          </View>
+          </View>}
         </View>
         <View className="w-10" />
       </View>
 
       {(mode === 'quiz' || mode === 'explanation') && (
-        <QuestionProgress total={questions.length} current={current} answers={answers} />
+        <QuestionProgress total={questions.length} current={current} answered={answered.map(Boolean)} />
       )}
 
       {/* 2. 본문 카드 */}
@@ -149,20 +379,21 @@ export default function ReadingScreen() {
               <QuizView
                 question={question}
                 selectedIndex={selectedIndex}
-                onSelect={setSelectedIndex}
+                onSelect={(index) => { if (!inFlight.current && submittedChoice.current === null) setSelectedIndex(index); }}
+                disabled={busy || submittedChoice.current !== null}
               />
             )}
-            {mode === 'explanation' && (
+            {mode === 'explanation' && explanation && (
               <ExplanationView
                 passage={passage}
-                question={question}
+                question={{ ...question, ...explanation }}
                 number={current + 1}
-                chosenIndex={answers[current]}
+                chosenIndex={shownAnswer?.choice_index ?? null}
                 onScrollTo={(y) => scrollRef.current?.scrollTo({ y, animated: true })}
               />
             )}
             {mode === 'summary' && (
-              <SummaryView questions={questions} answers={answers} onReview={reviewQuestion} />
+              <SummaryView questions={questions} answers={answers} disabled={busy} onReview={(index) => void reviewQuestion(index)} />
             )}
           </Animated.View>
         </View>
@@ -170,14 +401,28 @@ export default function ReadingScreen() {
 
       {/* 3. 하단 액션 버튼 (화면 아래 고정) */}
       <View className="px-5 pb-3 pt-2">
-        {mode === 'reading' && (
+        {!!error && <Text accessibilityRole="alert" className="mb-2 text-sm font-semibold text-brand-danger">{error}</Text>}
+        {abandon && !finished && !needsRefresh && (mode === 'reading' || mode === 'quiz') && (
+          <View className="mb-2 gap-2">
+            {confirmAbandon ? (
+              <>
+                <Text className="text-center text-sm text-brand-muted">제출한 답안은 기록에 남아요. 다음 지문으로 넘어갈까요?</Text>
+                <PrimaryButton label="이 지문 건너뛰기 확인" variant="outline" onPress={() => void skipPassage()} disabled={busy} />
+                <PrimaryButton label="계속 풀기" variant="outline" onPress={() => { setConfirmAbandon(false); setError(''); }} disabled={busy} />
+              </>
+            ) : (
+              <PrimaryButton label="지문 건너뛰기" variant="outline" onPress={() => { setConfirmAbandon(true); setError(''); }} disabled={busy} />
+            )}
+          </View>
+        )}
+        {mode === 'reading' && !confirmAbandon && (
           <PrimaryButton label="읽기 완료" onPress={() => setMode('quiz')} />
         )}
-        {mode === 'quiz' && (
+        {mode === 'quiz' && !confirmAbandon && (
           <PrimaryButton
-            label="정답 확인"
-            onPress={handleCheckAnswer}
-            disabled={selectedIndex === null}
+            label={needsRefresh ? '학습 다시 불러오기' : busy ? '채점 중…' : error ? '같은 답안 다시 보내기' : '정답 확인'}
+            onPress={() => needsRefresh ? refresh?.() : void handleCheckAnswer()}
+            disabled={busy || (!needsRefresh && (selectedIndex === null || !!shownAnswer))}
           />
         )}
         {mode === 'explanation' &&
@@ -186,7 +431,12 @@ export default function ReadingScreen() {
           ) : (
             <PrimaryButton label={nextLabel} onPress={goNext} />
           ))}
-        {mode === 'summary' && <PrimaryButton label="학습 완료" onPress={handleFinishStudy} />}
+        {mode === 'summary' && (
+          <View className="gap-2">
+            <PrimaryButton label="학습 완료" onPress={handleFinishStudy} disabled={busy} />
+            {next && <PrimaryButton label="다음 지문 읽기" variant="outline" onPress={next} disabled={busy} />}
+          </View>
+        )}
       </View>
 
       {/* 4. 결과 모달 */}
@@ -195,7 +445,7 @@ export default function ReadingScreen() {
         transparent
         animationType="fade"
         statusBarTranslucent
-        onRequestClose={openExplanation}>
+        onRequestClose={goNext}>
         <View className="flex-1 items-center justify-center bg-brand-ink/60 p-6">
           <View className="w-full max-w-sm items-center rounded-[36px] border border-brand-border bg-white p-8">
             <Image
@@ -214,9 +464,9 @@ export default function ReadingScreen() {
             </Text>
 
             <View className="w-full gap-3">
-              <PrimaryButton label="해설 보기" onPress={openExplanation} />
-              {/* 틀렸을 때는 해설을 보고 넘어가게 한다 */}
-              {isCorrect && <PrimaryButton label={nextLabel} variant="outline" onPress={goNext} />}
+              {(demo || finished) && <PrimaryButton label="해설 보기" onPress={() => { if (finished) setMode('summary'); void reviewQuestion(current); }} disabled={busy} />}
+              <PrimaryButton label={nextLabel} variant={demo || finished ? 'outline' : 'solid'} onPress={goNext} />
+              {!demo && !finished && <Text className="text-center text-sm text-brand-muted">모든 문항을 풀면 해설을 볼 수 있어요.</Text>}
             </View>
           </View>
         </View>
@@ -229,11 +479,11 @@ export default function ReadingScreen() {
 function QuestionProgress({
   total,
   current,
-  answers,
+  answered,
 }: {
   total: number;
   current: number;
-  answers: (number | null)[];
+  answered: boolean[];
 }) {
   return (
     <View
@@ -242,12 +492,11 @@ function QuestionProgress({
       accessibilityLabel={`${total}문제 중 ${current + 1}번째`}>
       {Array.from({ length: total }, (_, i) => {
         const active = i === current;
-        const answered = answers[i] !== null;
         return (
           <View
             key={i}
             className={`h-1.5 rounded-full ${active ? 'w-8' : 'w-4'} ${
-              answered ? 'bg-brand-gold' : active ? 'bg-brand-gold/50' : 'bg-brand-line'
+              answered[i] ? 'bg-brand-gold' : active ? 'bg-brand-gold/50' : 'bg-brand-line'
             }`}
           />
         );
@@ -286,6 +535,8 @@ function PassageView({
 }) {
   const paragraphs = splitWithHighlight(passage.body, highlight);
   const firstHighlighted = paragraphs.findIndex((p) => p.range);
+  const hasSourceLink = /^https?:\/\//i.test(passage.source_url);
+  const publicLicense = passage.license === 'KOGL-1';
 
   return (
     <View className="gap-6">
@@ -321,14 +572,15 @@ function PassageView({
 
       {/* 출처 및 저작권 표시 (공공누리 제1유형: 출처표시) */}
       <View className="mt-2 gap-2">
-        <Pressable
+        {!!passage.source && <Pressable
           accessibilityRole="link"
+          disabled={!hasSourceLink}
           onPress={() => Linking.openURL(passage.source_url)}
           className="flex-row items-center gap-2 px-1 active:opacity-60">
           <Text className="flex-1 text-xs leading-5 text-brand-muted">출처: {passage.source}</Text>
-          <ExternalLink size={14} color={brand.muted} />
-        </Pressable>
-        <Pressable
+          {hasSourceLink && <ExternalLink size={14} color={brand.muted} />}
+        </Pressable>}
+        {publicLicense ? <Pressable
           accessibilityRole="link"
           onPress={() => Linking.openURL(KOGL_TYPE1_URL)}
           className="flex-row items-center gap-3 rounded-2xl border border-brand-border bg-brand-cream px-4 py-3 active:bg-brand-sand">
@@ -339,7 +591,7 @@ function PassageView({
             본 저작물은 &quot;공공누리&quot; 제1유형:출처표시 조건에 따라 이용할 수 있습니다.
           </Text>
           <ExternalLink size={14} color={brand.muted} />
-        </Pressable>
+        </Pressable> : !!passage.license && <Text className="text-xs text-brand-muted">이용 조건: {passage.license}</Text>}
       </View>
     </View>
   );
@@ -349,10 +601,12 @@ function QuizView({
   question,
   selectedIndex,
   onSelect,
+  disabled,
 }: {
-  question: Question;
+  question: QuizQuestion;
   selectedIndex: number | null;
   onSelect: (index: number) => void;
+  disabled: boolean;
 }) {
   return (
     <View className="gap-8">
@@ -371,7 +625,8 @@ function QuizView({
             <Pressable
               key={index}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ selected, disabled }}
+              disabled={disabled}
               onPress={() => onSelect(index)}
               className={`rounded-3xl border-2 px-5 py-4 ${
                 selected
@@ -403,7 +658,7 @@ function ExplanationView({
   onScrollTo,
 }: {
   passage: Passage;
-  question: Question;
+  question: QuizQuestion & Explanation;
   number: number;
   chosenIndex: number | null;
   onScrollTo: (y: number) => void;
@@ -445,7 +700,7 @@ function ExplanationView({
         <View className="mb-3 flex-row items-center gap-2">
           <Lightbulb size={20} color={brand.gold} strokeWidth={2.5} />
           <Text className="text-sm font-black tracking-[1px] text-brand-gold">
-            {number}번 해설 · {SKILL_LABELS[question.skill]}
+            {number}번 해설{question.skill ? ` · ${SKILL_LABELS[question.skill]}` : ''}
           </Text>
         </View>
         <Text
@@ -581,12 +836,14 @@ function SummaryView({
   questions,
   answers,
   onReview,
+  disabled,
 }: {
-  questions: Question[];
-  answers: (number | null)[];
+  questions: QuizQuestion[];
+  answers: StudyAnswer[];
   onReview: (index: number) => void;
+  disabled: boolean;
 }) {
-  const correctCount = questions.filter((q, i) => answers[i] === q.answer_index).length;
+  const correct = new Set(answers.filter((answer) => answer.is_correct).map((answer) => answer.item_id));
 
   return (
     <View className="gap-6">
@@ -599,19 +856,20 @@ function SummaryView({
         />
         <Text className="text-2xl font-black text-brand-ink">오늘의 학습 결과</Text>
         <Text className="text-base font-bold text-brand-muted">
-          {questions.length}문제 중 <Text className="text-brand-gold">{correctCount}문제</Text>{' '}
+          {questions.length}문제 중 <Text className="text-brand-gold">{correct.size}문제</Text>{' '}
           맞혔어요
         </Text>
       </View>
 
       <View className="gap-2">
         {questions.map((q, i) => {
-          const ok = answers[i] === q.answer_index;
+          const ok = correct.has(q.item_id);
           return (
             <Pressable
-              key={i}
+              key={q.item_id}
               accessibilityRole="button"
-              accessibilityLabel={`${i + 1}번 ${SKILL_LABELS[q.skill]}, ${ok ? '정답' : '오답'}, 해설 다시 보기`}
+              accessibilityLabel={`${i + 1}번 ${ok ? '정답' : '오답'}, 해설 다시 보기`}
+              disabled={disabled}
               onPress={() => onReview(i)}
               className="flex-row items-center gap-3 rounded-2xl border border-brand-border px-4 py-3 active:bg-brand-cream">
               <View
@@ -624,7 +882,7 @@ function SummaryView({
               </View>
               <View className="flex-1">
                 <Text className="text-xs font-black text-brand-muted">
-                  {i + 1}번 · {SKILL_LABELS[q.skill]}
+                  {i + 1}번
                 </Text>
                 <Text numberOfLines={1} className="text-[15px] font-bold text-brand-ink">
                   {q.stem}

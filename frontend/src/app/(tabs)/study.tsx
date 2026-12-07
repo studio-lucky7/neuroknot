@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -19,19 +19,26 @@ import { useAuth } from '@/lib/auth';
 import { DecorCircle } from '@/components/DecorCircle';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { brand } from '@/constants/brand';
-import { GOAL_LABELS, readingStreak, useAppState } from '@/lib/app-state';
+import { GOAL_LABELS, readingStreak, todayKey, useAppState } from '@/lib/app-state';
+import { PREDICTION_DEMO } from '@/lib/prediction';
+import { usePredictionAnalytics } from '@/lib/use-prediction-analytics';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { studyDone, profile, studiedDays } = useAppState();
+  const { studyDone: demoDone, profile, studiedDays } = useAppState();
   const { user } = useAuth();
-  const streak = readingStreak(studiedDays); // 연속 학습 기록은 백엔드 연동 후 교체
+  const { report, error, retry } = usePredictionAnalytics();
+  const day = report?.weekly.days.find((entry) => entry.date === todayKey());
+  const goal = report?.daily_goal ?? profile?.daily_questions;
+  const studyDone = PREDICTION_DEMO ? demoDone : day !== undefined && goal !== undefined && day.first_attempts >= goal;
+  const streak = PREDICTION_DEMO ? readingStreak(studiedDays) : report?.weekly.streak_days;
 
   const dateString = new Date().toLocaleDateString('ko-KR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     weekday: 'long',
+    timeZone: 'Asia/Seoul',
   });
 
   // 너트가 위아래로 천천히 떠다니는 모션 (모션 줄이기 설정이면 멈춤)
@@ -61,7 +68,7 @@ export default function DashboardScreen() {
         <Text className="text-sm font-bold text-brand-muted">{dateString}</Text>
         <View className="flex-row items-center gap-1">
           <Text className="text-sm font-bold text-brand-muted">
-            연속 학습: <Text className="text-brand-gold">{streak} 일</Text>
+            연속 학습: <Text className="text-brand-gold">{streak === undefined ? '—' : `${streak} 일`}</Text>
           </Text>
           <ChevronRight size={16} color={brand.muted} />
         </View>
@@ -88,10 +95,18 @@ export default function DashboardScreen() {
         </Animated.View>
 
         <Text className="mb-8 text-xl font-black tracking-tight text-brand-ink">
-          {studyDone ? '오늘의 학습 완료했습니다!' : '오늘의 학습을 시작할까요?'}
+          {PREDICTION_DEMO ? '데모 학습' : studyDone ? '오늘의 학습 목표를 달성했어요!' : '오늘의 학습을 시작할까요?'}
         </Text>
 
-        {profile && <Text style={{color:brand.muted,textAlign:'center',marginBottom:20,lineHeight:23}}>나의 목표 · {GOAL_LABELS[profile.goal]}{"\n"}하루 {profile.daily_questions}문제, 오늘도 차근차근</Text>}
+        {profile && <Text style={{color:brand.muted,textAlign:'center',marginBottom:20,lineHeight:23}}>
+          나의 목표 · {GOAL_LABELS[profile.goal]}{"\n"}
+          {!PREDICTION_DEMO && day ? `오늘 ${day.first_attempts} / ${goal ?? '—'}문제` : `하루 목표 ${goal ?? '—'}문제`}
+        </Text>}
+        {!!error && (
+          <Pressable accessibilityRole="button" onPress={retry} accessibilityLabel="성장 기록 다시 불러오기">
+            <Text className="mb-3 text-center text-sm text-brand-danger">{error}</Text>
+          </Pressable>
+        )}
         <PrimaryButton
           label={studyDone ? '추가 학습하기' : '학습 시작하기'}
           onPress={() => router.push('/reading')}
