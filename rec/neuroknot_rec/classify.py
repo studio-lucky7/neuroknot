@@ -21,7 +21,7 @@ from .ministries import candidates_for
 from .sources.base import RawArticle
 
 DEFAULT_MODEL = "gemini-3.8-flash"
-MAX_OUTPUT_TOKENS = 500
+MAX_OUTPUT_TOKENS = 2000
 
 SYSTEM_PROMPT = """당신은 한국어 읽기 훈련 앱에 들어갈 지문을 분류합니다.
 
@@ -29,11 +29,15 @@ SYSTEM_PROMPT = """당신은 한국어 읽기 훈련 앱에 들어갈 지문을 
 
 판단 기준
 - 글을 쓴 기관이 아니라 **글이 다루는 내용**으로 고릅니다.
+- **글의 형식이 아니라 소재를 봅니다.** 정책 발표문·행사 안내문·공모 공고라도
+  다루는 소재가 후보 분야에 속하면 그 분야로 분류합니다.
+  예: "누리호 발사 기념 행사 개최" → 소재가 우주 개발이므로 자연과학.
+  예: "노로바이러스 예방 수칙 안내" → 소재가 감염병이므로 자연과학.
+  예: "국가유산 수리기능자 시험 일정" → 소재가 문화유산이므로 인문/철학.
 - 소재가 여러 개면 글 전체를 관통하는 주제를 따릅니다.
 - 반드시 후보 안에서만 고릅니다. 후보에 없는 값을 쓰면 안 됩니다.
-- **후보 중 어느 것도 글의 중심 내용과 맞지 않으면 "none" 이라고 답하십시오.**
-  억지로 가장 비슷해 보이는 것을 고르면 안 됩니다. 버리는 편이 낫습니다.
-  예: 저작권 제도를 다루는 글에 후보가 예술·패션·문학·인문뿐이라면 "none" 입니다.
+- 후보 분야와 **소재가 전혀 겹치지 않을 때만** "none" 입니다.
+  예: 후보가 예술·패션·문학·인문인데 글이 외국인 관광객 통계를 다룬다면 "none".
 """
 
 
@@ -41,7 +45,7 @@ class CategoryChoice(BaseModel):
     """모델이 돌려줄 형식."""
 
     category: str = Field(description='후보 중에서 고른 카테고리 ID. 맞는 것이 없으면 "none"')
-    reason: str = Field(description="그렇게 고른 이유 한 문장")
+    reason: str = Field(description="그렇게 고른 이유. 40자 이내로 짧게.")
 
 
 class ClassifyResult(BaseModel):

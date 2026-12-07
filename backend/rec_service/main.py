@@ -25,7 +25,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 # 한 번 걸러서, 사용자가 보낸 문자열이 SQL 로 그대로 흘러가지 않게 합니다.
 CATEGORIES = {
     "soc_politic", "econ_mgmt", "comp_tech", "applied_eng", "natural_sci",
-    "visual_art", "lit_culture", "fash_style", "hum_phil",
+    "visual_art", "lit_culture", "fash_style", "human_phil",
 }
 
 # 조각 몇 개를 훑어서 지문 단위로 줄일지. 지문당 조각이 평균 4.3개(최대 8개)라

@@ -94,7 +94,12 @@ def main() -> int:
             skipped["분류 못 함"] += 1
             print(f"  - {article.source_id} {result.reason[:70]}")
             continue
-
+        # 이미 목표를 채운 칸이면 받지 않는다.
+        # 교육부 기사 80편은 대부분 soc_politic 으로 판정되는데 그건 이미 344편이다.
+        # 그냥 두면 쏠림만 심해지므로, 비어 있는 칸에 들어갈 때만 저장한다.
+        if counts[result.category] >= args.target:
+            skipped[f"{CATEGORY_LABELS[result.category]} 이미 참"] += 1
+            continue
         passage = Passage(
             id=f"kr-{article.source_id}",
             title=article.title,

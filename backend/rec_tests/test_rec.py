@@ -156,3 +156,16 @@ def test_similar_can_stay_inside_interests(client):
 
 def test_similar_404_for_unknown_passage(client):
     assert client.get("/rec/similar?passage_id=없는지문").status_code == 404
+
+def test_category_ids_match_auth_service():
+    """카테고리 id 는 계정 API·프론트와 글자까지 같아야 한다.
+
+    하나라도 다르면 그 카테고리를 고른 사용자의 관심사가 조용히 버려진다.
+    예외도 경고도 안 나므로 사람이 알아챌 방법이 없다.
+    실제로 hum_phil / human_phil 로 어긋난 적이 있다.
+    """
+    import re
+    from rec_service.main import CATEGORIES
+    src = (Path(__file__).resolve().parents[1] / "auth_service" / "main.py").read_text()
+    allowed = re.search(r"allowed=\{([^}]+)\}", src).group(1)
+    assert CATEGORIES == set(re.findall(r"'([a-z_]+)'", allowed))
