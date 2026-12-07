@@ -1,0 +1,15 @@
+.git
+.prediction-finalization
+.research-v2
+**/.local
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+frontend
+rec
+ml/research_v2/artifacts
+ml/finalization/artifacts
+ml/production/artifacts
