@@ -1,0 +1,2 @@
+# Optional isolated Prediction pilot and PostgreSQL 17 regression.
+psycopg[binary]>=3.3,<4
