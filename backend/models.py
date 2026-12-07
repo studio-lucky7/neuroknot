@@ -10,6 +10,7 @@ Alembic 이 이 파일을 읽어 마이그레이션을 자동으로 만듭니다
 """
 
 from datetime import datetime
+from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -23,6 +24,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     func,
     text,
 )
@@ -112,7 +114,9 @@ class User(Base):
 
     __tablename__ = "users"
 
+    __table_args__ = (UniqueConstraint("prediction_subject", name="uq_users_prediction_subject"),)
     email: Mapped[str] = mapped_column(Text, primary_key=True)
+    prediction_subject: Mapped[UUID] = mapped_column(Uuid, nullable=False, server_default=text("gen_random_uuid()"))
     password: Mapped[str] = mapped_column(Text, nullable=False)
     coins: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("300"))
     outfit: Mapped[str] = mapped_column(
