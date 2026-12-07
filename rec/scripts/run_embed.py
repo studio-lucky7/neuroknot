@@ -12,11 +12,16 @@
 """
 
 import json
-import sys
 from pathlib import Path
-
 import numpy as np
-from sentence_transformers import SentenceTransformer
+from dotenv import load_dotenv
+
+# HF_HOME 은 huggingface 라이브러리를 import 하는 순간 읽히므로,
+# sentence_transformers 보다 반드시 먼저 .env 를 읽어야 한다.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+from sentence_transformers import SentenceTransformer  # noqa: E402
+
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "nlpai-lab/KURE-v1"
