@@ -1,0 +1,84 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "server_version": 170012,
+  "repeats": 12,
+  "rows": [
+    {
+      "users": 10,
+      "sessions_per_user": 1,
+      "initial_event_count": 42,
+      "compact_json_bytes": 58508,
+      "postgres_jsonb_bytes": 16082,
+      "restore_ms": {
+        "median": 3.4642999999999997,
+        "p95": 7.1158
+      },
+      "postgres_read_restore_ms": {
+        "median": 62.0624,
+        "p95": 67.517635
+      },
+      "postgres_submit_and_commit_ms": {
+        "median": 73.8654,
+        "p95": 122.73389499999999
+      }
+    },
+    {
+      "users": 100,
+      "sessions_per_user": 1,
+      "initial_event_count": 312,
+      "compact_json_bytes": 186677,
+      "postgres_jsonb_bytes": 27649,
+      "restore_ms": {
+        "median": 18.601,
+        "p95": 26.858870000000003
+      },
+      "postgres_read_restore_ms": {
+        "median": 74.17245,
+        "p95": 121.029115
+      },
+      "postgres_submit_and_commit_ms": {
+        "median": 107.63419999999999,
+        "p95": 212.883035
+      }
+    },
+    {
+      "users": 100,
+      "sessions_per_user": 5,
+      "initial_event_count": 1512,
+      "compact_json_bytes": 753329,
+      "postgres_jsonb_bytes": 127805,
+      "restore_ms": {
+        "median": 77.02165,
+        "p95": 122.96353500000001
+      },
+      "postgres_read_restore_ms": {
+        "median": 173.8178,
+        "p95": 213.41672
+      },
+      "postgres_submit_and_commit_ms": {
+        "median": 316.89194999999995,
+        "p95": 391.520265
+      }
+    },
+    {
+      "users": 500,
+      "sessions_per_user": 5,
+      "initial_event_count": 7512,
+      "compact_json_bytes": 3570790,
+      "postgres_jsonb_bytes": 571470,
+      "restore_ms": {
+        "median": 456.79544999999996,
+        "p95": 588.015695
+      },
+      "postgres_read_restore_ms": {
+        "median": 913.69025,
+        "p95": 1045.346285
+      },
+      "postgres_submit_and_commit_ms": {
+        "median": 3381.1584,
+        "p95": 3960.78223
+      }
+    }
+  ]
+}

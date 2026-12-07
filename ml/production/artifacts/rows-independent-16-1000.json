@@ -1,0 +1,62 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+    "logical_cpus": 12,
+    "postgres": 170012,
+    "psycopg": "3.3.9"
+  },
+  "mode": "rows",
+  "pool_size": 16,
+  "concurrent_requests": 16,
+  "warmup": 2,
+  "scenario": "independent",
+  "repeats": 32,
+  "result": {
+    "users": 1000,
+    "sessions": 5,
+    "initial_events": 15034,
+    "rows": {
+      "p50_ms": 118.4024,
+      "p95_ms": 306.924245,
+      "p99_ms": 331.280023,
+      "samples_ms": [
+        89.918,
+        111.1049,
+        125.6999,
+        333.2072,
+        139.7307,
+        275.3627,
+        254.2494,
+        232.9933,
+        284.148,
+        173.9239,
+        143.8094,
+        290.5064,
+        326.9905,
+        23.8045,
+        274.7439,
+        22.0879,
+        210.6328,
+        226.7828,
+        106.1688,
+        153.3831,
+        38.3925,
+        28.7174,
+        31.79,
+        45.7494,
+        29.0831,
+        20.1062,
+        56.4254,
+        18.5782,
+        18.4696,
+        20.76,
+        141.9257,
+        27.9959
+      ],
+      "timed_requests_per_second": 90.10878664858109,
+      "relation_bytes": 18759680
+    }
+  }
+}

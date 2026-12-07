@@ -1,0 +1,53 @@
+{
+  "base_commit": "6a31201bd2f139085b787a0dd0b62ed7f66d70b3",
+  "seed": 1301,
+  "repeated_reads": 250,
+  "valid_answers": 6,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "command": "python -m finalization.profile_service",
+  "results": [
+    {
+      "question_count": 1,
+      "available_passages": 30,
+      "recommend": {
+        "median_us": 2028.85,
+        "p95_us": 3841.629999999999
+      },
+      "recommend_diagnostics": {
+        "median_us": 3557.4,
+        "p95_us": 5471.72
+      },
+      "traced_peak_bytes": 25394,
+      "checkpoint_compact_utf8_bytes": 74592
+    },
+    {
+      "question_count": 2,
+      "available_passages": 33,
+      "recommend": {
+        "median_us": 1570.6,
+        "p95_us": 3229.2
+      },
+      "recommend_diagnostics": {
+        "median_us": 1839.65,
+        "p95_us": 4107.914999999999
+      },
+      "traced_peak_bytes": 28649,
+      "checkpoint_compact_utf8_bytes": 72877
+    },
+    {
+      "question_count": 3,
+      "available_passages": 34,
+      "recommend": {
+        "median_us": 760.45,
+        "p95_us": 2083.5849999999996
+      },
+      "recommend_diagnostics": {
+        "median_us": 1613.15,
+        "p95_us": 3333.7549999999997
+      },
+      "traced_peak_bytes": 26553,
+      "checkpoint_compact_utf8_bytes": 72287
+    }
+  ]
+}

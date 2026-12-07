@@ -1,0 +1,71 @@
+{
+  "split": "explore",
+  "seeds": [
+    1301,
+    1303,
+    1307
+  ],
+  "scenarios": [
+    "matched_1pl",
+    "noisy_testlet",
+    "drift_sparse"
+  ],
+  "users": 36,
+  "passages": 36,
+  "max_sessions": 18,
+  "heldout_items": 32,
+  "question_counts": [
+    1,
+    2,
+    3
+  ],
+  "checkpoints": [
+    "answers_6",
+    "answers_18",
+    "sessions_6",
+    "sessions_18"
+  ],
+  "candidates": {
+    "models": [
+      "v1",
+      "user_k020",
+      "item_k_half",
+      "hint_confidence",
+      "onboarding_half",
+      "shrinkage",
+      "uncertainty"
+    ],
+    "policies": [
+      "random",
+      "target",
+      "weakness",
+      "coverage",
+      "information",
+      "combined",
+      "coverage_030",
+      "combined_info"
+    ],
+    "frozen": {
+      "model": "hint_confidence",
+      "policy": "coverage"
+    }
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "base_commit": "6a31201bd2f139085b787a0dd0b62ed7f66d70b3",
+  "working_head": "6a31201bd2f139085b787a0dd0b62ed7f66d70b3",
+  "command": "python -m finalization.run_benchmark explore",
+  "files": {
+    "world.py": "096f66a24fe61fe9276ae9131afb57265e4236960b4e639d5b9a5b541c9e2149",
+    "models.py": "bf0c9a8c54696f9a016ca045cb6be66ccf94e480e52b24631ca7ed0da6ad6420",
+    "benchmark.py": "ea5ea8e782cd2d7c7f9111577ca41ebfec35819585151e5778e73d360b41f133",
+    "run_benchmark.py": "011c4fdd8dad92949db3bd405abb69ac5c70d37a8804f8230abdfa3527680b4d",
+    "EVALUATION_PROTOCOL.md": "baf7e9b7a022aba61419339977e23399580e8d08c214da0a932cf7063ba50a53"
+  }
+}

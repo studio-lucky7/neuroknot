@@ -1,0 +1,314 @@
+{
+  "recommend": {
+    "server_http_p50_ms": 27.205,
+    "store_call_p50_ms": 14.305,
+    "server_samples": [
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 26.39,
+        "store_call_ms": 13.74
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 28.69,
+        "store_call_ms": 15.06
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 33.14,
+        "store_call_ms": 16.38
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 26.84,
+        "store_call_ms": 13.71
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 26.11,
+        "store_call_ms": 14.21
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 24.31,
+        "store_call_ms": 12.6
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 27.57,
+        "store_call_ms": 14.4
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 27.76,
+        "store_call_ms": 14.5
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 25.03,
+        "store_call_ms": 13.61
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 28.82,
+        "store_call_ms": 16.48
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 27.64,
+        "store_call_ms": 15.36
+      },
+      {
+        "route": "/prediction/next",
+        "status": 200,
+        "server_http_ms": 26.14,
+        "store_call_ms": 13.43
+      }
+    ]
+  },
+  "expose": {
+    "server_http_p50_ms": 26.810000000000002,
+    "store_call_p50_ms": 22.96,
+    "server_samples": [
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 34.02,
+        "store_call_ms": 29.93
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 26.82,
+        "store_call_ms": 22.62
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 28.3,
+        "store_call_ms": 25.0
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 26.28,
+        "store_call_ms": 23.11
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 25.47,
+        "store_call_ms": 22.23
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 24.24,
+        "store_call_ms": 20.94
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 27.86,
+        "store_call_ms": 23.93
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 27.53,
+        "store_call_ms": 24.41
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 24.0,
+        "store_call_ms": 20.75
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 28.8,
+        "store_call_ms": 25.55
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 26.26,
+        "store_call_ms": 22.07
+      },
+      {
+        "route": "/prediction/exposures",
+        "status": 200,
+        "server_http_ms": 26.8,
+        "store_call_ms": 22.81
+      }
+    ]
+  },
+  "submit": {
+    "server_http_p50_ms": 26.564999999999998,
+    "store_call_p50_ms": 23.28,
+    "server_samples": [
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 27.49,
+        "store_call_ms": 23.35
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 25.22,
+        "store_call_ms": 21.49
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 29.5,
+        "store_call_ms": 26.38
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 25.24,
+        "store_call_ms": 21.92
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 24.04,
+        "store_call_ms": 20.85
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 26.72,
+        "store_call_ms": 23.39
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 28.51,
+        "store_call_ms": 25.14
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 25.91,
+        "store_call_ms": 22.65
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 26.59,
+        "store_call_ms": 23.3
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 26.54,
+        "store_call_ms": 23.26
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 24.03,
+        "store_call_ms": 20.95
+      },
+      {
+        "route": "/prediction/submissions",
+        "status": 200,
+        "server_http_ms": 28.2,
+        "store_call_ms": 24.58
+      }
+    ]
+  },
+  "analytics": {
+    "server_http_p50_ms": 8.8,
+    "store_call_p50_ms": 5.32,
+    "server_samples": [
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 9.11,
+        "store_call_ms": 5.31
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.84,
+        "store_call_ms": 5.24
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.76,
+        "store_call_ms": 5.81
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 9.08,
+        "store_call_ms": 5.3
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.52,
+        "store_call_ms": 5.34
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 9.46,
+        "store_call_ms": 6.03
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.34,
+        "store_call_ms": 5.12
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.65,
+        "store_call_ms": 5.1
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 9.55,
+        "store_call_ms": 5.89
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 9.03,
+        "store_call_ms": 5.33
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.22,
+        "store_call_ms": 5.46
+      },
+      {
+        "route": "/prediction/analytics",
+        "status": 200,
+        "server_http_ms": 8.23,
+        "store_call_ms": 5.26
+      }
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "split": "validate",
+  "seeds": [
+    1409,
+    1423,
+    1427,
+    1429,
+    1433
+  ],
+  "scenarios": [
+    "matched_1pl",
+    "noisy_testlet",
+    "drift_sparse"
+  ],
+  "users": 36,
+  "passages": 36,
+  "max_sessions": 18,
+  "heldout_items": 32,
+  "question_counts": [
+    1,
+    2,
+    3
+  ],
+  "checkpoints": [
+    "answers_6",
+    "answers_18",
+    "sessions_6",
+    "sessions_18"
+  ],
+  "candidates": {
+    "models": [
+      "v1",
+      "hint_confidence"
+    ],
+    "policies": [
+      "combined",
+      "coverage"
+    ],
+    "frozen": {
+      "model": "hint_confidence",
+      "policy": "coverage"
+    }
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "base_commit": "0f5257fbf95842582be6810985d2cc4ae0698573",
+  "source": {
+    "commit": "598921b45bf0112ce37eb40c75bbf2d57d67dfb4",
+    "origin": "archive-asserted"
+  },
+  "hash_format": "sha256-lf-v1",
+  "command": "python -m finalization.run_benchmark validate --out <run-directory>",
+  "files": {
+    "finalization/EVALUATION_PROTOCOL.md": "f3b8c1f23b1c67829c3ec8d6bf38ef06218cc8bdaeb531a6fbe6eb0278ad1f3c",
+    "finalization/world.py": "4b4cf1bcdd39b98b083bb4879c0e889d4d88f8d49ab37ddd97e15482c8cbff5e",
+    "finalization/models.py": "9f66a6af8d380c0909c261e9639b4541ceeec031ee76040de25ee43298b0ca69",
+    "finalization/benchmark.py": "49cf97debe56efbc37d014b943615a4c15ada8a0d57d700aec9006708e62572f",
+    "finalization/run_benchmark.py": "0a964e295bcba9a0f95b4de7ad52797110b7507dfe8ae81ba2b2cbc97d2650f4",
+    "finalization/provenance.py": "54a73cdcc73ee467c8e7ed3a99d8dd5b76748eac823bc0aa4c14bba09e83f7f7",
+    "neuroknot_ml/__init__.py": "9ff947f088a734bdf87eee13253d4b8dbde43f5729e28f7aee6938477d954b03",
+    "neuroknot_ml/elo.py": "c35b82d19bd79df239ce4d64e6318a973c53662000ee636174bd647507ff059b",
+    "neuroknot_ml/evaluate.py": "6dca14a3b845e77ac59113f23d4aea6c5eb287807b353025ecac34a8023ee33d",
+    "neuroknot_ml/selection.py": "00ef2c918933fe20f80f594f0cda3d190904dc205e05947509de45f8ea5cd247",
+    "neuroknot_ml/skills.py": "4100c72a3f5d7a2081fc067b1b1c4c8d99371346612b5608d52c4fc73ce6eedc"
+  },
+  "artifacts": {
+    "validate_seeds.csv": "e72077eefe72823863fc46f23cf053978eae693f78786708ba58595487f9ccbe",
+    "validate_paired.csv": "4a9feca7efa71d4423ca23039dc16d69b878328c751f614ae121f73489d1bdc0",
+    "validate_decision.json": "7978ef9d0bee370ee135fec5efa21f327d6edb9154acbe7cf3bef8931e1a50fe",
+    "candidates.json": "37f374bbe37a8c2490dde0cddf86d2ed0ab2f7a27f8c5ee5c1ab95ffa6eb6d09"
+  }
+}
