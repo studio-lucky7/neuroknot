@@ -39,3 +39,9 @@ python -m finalization.check_benchmark --out finalization/artifacts/review-bench
 21부터 순서대로 검토한다. [#11](https://github.com/studio-lucky7/neuroknot/pull/11)의 후속·대체 범위는 #22에서 별도 승인한다. #11을 먼저 squash하면 최신 develop에서 중복과 해결된 항목을 확인하고 PR #22의 변화만 다시 작성한다. [#12](https://github.com/studio-lucky7/neuroknot/pull/12)의 MySQL 초안은 통합 스택의 PostgreSQL 계보와 별도이며 공통 라우터, 오류 표준화, NestJS 정리는 팀 결정에 남긴다. 공통 변경은 다른 두 담당자의 승인을 받는다.
 
 선행 PR을 squash한 뒤 각 PR의 기록된 base·head SHA 사이 패치만 최신 develop의 새 제출 브랜치에 적용한다. GitHub PR의 base를 전환하기 전에 merged delta가 다시 나타나지 않는지 확인한다. 기존 PR의 head를 안전하게 유지할 수 없으면 신규 검토 브랜치와 PR을 통해 기존 토론을 링크한다. 기존 승인과 리뷰 기록의 처리, 강제 갱신은 별도 승인 후 진행한다. 변경 단위의 테스트와 단일 Alembic head를 다시 확인한 뒤 Draft 해제를 검토한다.
+
+## 저장소 지연
+
+풀 크기 1, 7,512개 누적 이벤트와 측정 10건에서의 답안 저장 및 커밋 지연이다. 가로축은 로그 척도다.
+
+![답안 저장 및 커밋 P50·P95·P99](images/prediction-db-latency.svg)
