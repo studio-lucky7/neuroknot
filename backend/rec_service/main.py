@@ -18,15 +18,12 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg.rows import dict_row
 from pydantic import BaseModel
+from .interests import CATEGORIES as CATEGORIES, interest_categories
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 # 온보딩에서 고를 수 있는 9개. preferences.payload 에 들어온 값을 이 집합으로
 # 한 번 걸러서, 사용자가 보낸 문자열이 SQL 로 그대로 흘러가지 않게 합니다.
-CATEGORIES = {
-    "soc_politic", "econ_mgmt", "comp_tech", "applied_eng", "natural_sci",
-    "visual_art", "lit_culture", "fash_style", "human_phil",
-}
 
 # 조각 몇 개를 훑어서 지문 단위로 줄일지. 지문당 조각이 평균 4.3개(최대 8개)라
 # 비슷한 지문의 조각이 여러 개 몰려도 요청한 편수를 채울 수 있게 넉넉히 둡니다.
@@ -85,7 +82,7 @@ def create_app(db_url=None):
         if not row or not row["payload"]:
             return None
         picked = json.loads(row["payload"]).get("categories") or []
-        valid = [x for x in picked if x in CATEGORIES]
+        valid = interest_categories(picked)
         return valid or None
 
     @api.get("/rec/next", response_model=list[Passage])
