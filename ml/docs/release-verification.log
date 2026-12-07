@@ -1,0 +1,20 @@
+generation: 62 passed in 2.91s
+engine: 263 passed in 11.89s
+storage: 25 passed in 10.44s
+identity: 10 passed in 7.33s
+http: 42 passed in 37.53s
+Expo: ℹ pass 15
+Expo: TypeScript: PASS
+Expo: › Static routes (20):
+CI: Compose and both GitHub Actions YAML: PASS
+content supply: 2 passed in 8.73s
+integrated ML and Generation: 340 passed in 36.19s
+integrated API: 44 passed in 37.94s
+remote research: 86 remote evidence files verified by SHA-256
+remote research: explore: 1368 rows, 16872 paired rows, hashes and gates verified
+remote research: validate: 660 rows, 4884 paired rows, hashes and gates verified
+remote research: test: 1176 rows, 4884 paired rows, hashes and gates verified
+remote research: test reliability: 11760 bins verified
+remote research: validate: 660 rows, 4884 paired rows, hashes and gates verified
+remote research: test: 1176 rows, 4884 paired rows, hashes and gates verified
+remote research: test reliability: 11760 bins verified
