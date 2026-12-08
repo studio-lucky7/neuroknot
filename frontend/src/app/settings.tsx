@@ -4,8 +4,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/BackButton';
+import { QuestionCountSettings } from '@/components/QuestionCountSettings';
 import { brand } from '@/constants/brand';
 import { useAuth } from '@/lib/auth';
+import { PREDICTION_DEMO } from '@/lib/prediction';
 
 // 웹 버전 사이드바의 "더보기" 메뉴 + 하단 로그아웃 버튼을 합친 화면
 export default function SettingsScreen() {
@@ -18,7 +20,8 @@ export default function SettingsScreen() {
         <Text className="text-lg font-black text-brand-ink">설정</Text>
       </View>
 
-      <ScrollView contentContainerClassName="px-5 pb-10 pt-2">
+      <ScrollView contentContainerClassName="gap-4 px-5 pb-10 pt-2">
+        {!PREDICTION_DEMO && <QuestionCountSettings />}
         <View className="overflow-hidden rounded-[28px] border border-brand-border bg-white py-2">
           <MenuRow icon={<Settings size={19} color={brand.faint} />} label="세팅" />
           <MenuRow icon={<CircleHelp size={19} color={brand.faint} />} label="고객지원센터" />

@@ -20,9 +20,12 @@ import { brand } from '@/constants/brand';
 import { categoryLabel } from '@/constants/categories';
 import { levelLabel } from '@/constants/levels';
 import { GOAL_LABELS, readingStreak, useAppState } from '@/lib/app-state';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { PREDICTION_DEMO } from '@/lib/prediction';
+import { SKILL_LABELS, type Skill } from '@/lib/study';
+import { usePredictionAnalytics } from '@/lib/use-prediction-analytics';
 
-// 주간 학습량 (학습 기록 API가 붙으면 교체)
-const WEEKLY_TOTAL_DATA = [
+const DEMO_WEEKLY_TOTAL_DATA = [
   { day: 'SUN', count: 40 },
   { day: 'MON', count: 0 },
   { day: 'TUE', count: 0 },
@@ -32,13 +35,16 @@ const WEEKLY_TOTAL_DATA = [
   { day: 'SAT', count: 0 },
 ];
 
-const SUBSCRIPTION_DAYS_LEFT = 28;
-
 export default function ProfileScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { profile, studyDone, studiedDays } = useAppState();
-  const streak = readingStreak(studiedDays);
+  const { profile, studiedDays } = useAppState();
+  const { report, error, retry } = usePredictionAnalytics();
+  const streak = PREDICTION_DEMO ? readingStreak(studiedDays) : report?.weekly.streak_days;
+  const chart = PREDICTION_DEMO ? DEMO_WEEKLY_TOTAL_DATA : report?.weekly.days.map((entry) => ({
+    day: new Date(`${entry.date}T12:00:00Z`).toLocaleDateString('ko-KR', { weekday: 'short', timeZone: 'UTC' }),
+    count: entry.first_attempts,
+  }));
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: brand.cream }}>
@@ -91,19 +97,47 @@ export default function ProfileScreen() {
         {/* 3. 연속 학습 · 구독 */}
         <View className="flex-row gap-4">
           <StatCard title="연속 학습" value={streak} />
-          <StatCard title="학습한 날" value={studiedDays.length} />
+          <StatCard
+            title={PREDICTION_DEMO ? '학습한 날' : '완료한 지문'}
+            value={PREDICTION_DEMO ? studiedDays.length : report?.summary.completed_sessions}
+            unit={PREDICTION_DEMO ? '일' : '편'}
+          />
         </View>
 
         {/* 4. 주간 활동 차트 */}
         <View className="rounded-[32px] border border-brand-border bg-white px-4 py-6">
-          <WeeklyChart />
+          <Text className="mb-4 px-2 text-[15px] font-black text-brand-ink">
+            {PREDICTION_DEMO ? '데모 주간 학습량' : '주간 풀이 문항 수'}
+          </Text>
+          {chart && <WeeklyChart data={chart} />}
+          {!chart && !error && <Text className="text-sm text-brand-muted">성장 기록을 불러오는 중이에요…</Text>}
+          {!!error && (
+            <>
+              <Text accessibilityRole="alert" className="mb-3 text-sm text-brand-danger">{error}</Text>
+              <PrimaryButton label="성장 기록 다시 불러오기" onPress={retry} variant="outline" />
+            </>
+          )}
         </View>
+        {report && (
+          <View className="gap-3 rounded-[28px] border border-brand-border bg-white p-6">
+            <Text className="text-[15px] font-black text-brand-ink">스킬별 학습 기록</Text>
+            {(Object.keys(SKILL_LABELS) as Skill[]).map((skill) => {
+              const metric = report.skills[skill];
+              const trend = metric.trend === 'up' ? '향상' : metric.trend === 'down' ? '하락' : '유지';
+              return (
+                <Text key={skill} className="text-sm text-brand-muted">
+                  {SKILL_LABELS[skill]} · {metric.attempts}문제 · {metric.status === 'observed' && metric.trend ? trend : '기록이 더 필요해요'}
+                </Text>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function StatCard({ title, value }: { title: string; value: number }) {
+function StatCard({ title, value, unit = '일' }: { title: string; value?: number; unit?: '일' | '편' }) {
   return (
     <View className="flex-1 justify-between gap-4 rounded-[28px] border border-brand-border bg-white p-5">
       <View className="flex-row items-center justify-between">
@@ -111,7 +145,7 @@ function StatCard({ title, value }: { title: string; value: number }) {
         <ChevronRight size={18} color={brand.faint} />
       </View>
       <Text className="self-end text-[25px] font-black tracking-tighter text-brand-gold">
-        {value} 일
+        {value === undefined ? '—' : `${value} ${unit}`}
       </Text>
     </View>
   );
@@ -120,16 +154,18 @@ function StatCard({ title, value }: { title: string; value: number }) {
 const CHART_HEIGHT = 210;
 const PAD = { top: 14, right: 14, bottom: 30, left: 36 };
 
-function WeeklyChart() {
+function WeeklyChart({ data }: { data: { day: string; count: number }[] }) {
   const [width, setWidth] = useState(0);
   const innerWidth = Math.max(width - PAD.left - PAD.right, 0);
   const innerHeight = CHART_HEIGHT - PAD.top - PAD.bottom;
   const baseline = PAD.top + innerHeight;
-  const step = innerWidth / (WEEKLY_TOTAL_DATA.length - 1);
+  const step = innerWidth / Math.max(1, data.length - 1);
+  const maximum = Math.max(2, Math.ceil(Math.max(...data.map((entry) => entry.count)) / 2) * 2);
+  const ticks = [maximum, maximum / 2, 0];
 
-  const points = WEEKLY_TOTAL_DATA.map((d, i) => ({
+  const points = data.map((d, i) => ({
     x: PAD.left + i * step,
-    y: baseline - (d.count / 100) * innerHeight,
+    y: baseline - (d.count / maximum) * innerHeight,
   }));
   const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${baseline} L ${points[0].x} ${baseline} Z`;
@@ -150,8 +186,8 @@ function WeeklyChart() {
           </Defs>
 
           {/* 그리드 · 수치 라벨 */}
-          {[100, 50, 0].map((val) => {
-            const y = baseline - (val / 100) * innerHeight;
+          {ticks.map((val) => {
+            const y = baseline - (val / maximum) * innerHeight;
             return (
               <Line
                 key={val}
@@ -164,11 +200,11 @@ function WeeklyChart() {
               />
             );
           })}
-          {[100, 50, 0].map((val) => (
+          {ticks.map((val) => (
             <SvgText
               key={val}
               x={PAD.left - 10}
-              y={baseline - (val / 100) * innerHeight + 4}
+              y={baseline - (val / maximum) * innerHeight + 4}
               textAnchor="end"
               fontSize={11}
               fill={brand.muted}>
@@ -190,7 +226,7 @@ function WeeklyChart() {
           ))}
 
           {/* X축 요일 */}
-          {WEEKLY_TOTAL_DATA.map((d, i) => (
+          {data.map((d, i) => (
             <SvgText
               key={d.day}
               x={points[i].x}
