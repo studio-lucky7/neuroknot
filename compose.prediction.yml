@@ -1,0 +1,26 @@
+services:
+  prediction:
+    build:
+      context: .
+      dockerfile: backend/Prediction.Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${PREDICTION_COMPOSE_DATABASE_URL:-postgresql://neuroknot:neuroknot_dev@db:5432/neuroknot}
+      AUTH_ORIGINS: ${AUTH_ORIGINS:-http://localhost:8081}
+      PREDICTION_PLAN_KEY: ${PREDICTION_PLAN_KEY:?Set a stable signing key of at least 32 bytes}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/db', timeout=4).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    command:
+      - sh
+      - -ec
+      - >-
+        python -m backend.prediction_migrate upgrade &&
+        exec python -m uvicorn backend.prediction_api.main:create_app --factory --host 0.0.0.0 --port 8000 --no-access-log

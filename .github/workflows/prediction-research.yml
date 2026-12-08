@@ -1,0 +1,23 @@
+name: Prediction research evidence
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          git fetch origin refs/heads/research/pred-release-evidence-public
+          git archive --format=zip --output=evidence.zip 324b2171982171bb5f44c773f149c0050d8c6d9b ml/finalization/artifacts ml/research_v2/artifacts ml/production/artifacts
+          python -m zipfile -e evidence.zip .
+      - working-directory: ml
+        run: |
+          python -m pip install -r requirements.txt
+          python -m research_v2.check_artifacts
+          python -m finalization.check_benchmark
+          python -m finalization.check_benchmark --out finalization/artifacts/review-benchmark --frozen-followup
