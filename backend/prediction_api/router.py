@@ -14,6 +14,8 @@ from psycopg_pool import PoolTimeout
 
 from neuroknot_ml.learning_history import EventConflictError
 
+from ..http_errors import error_detail
+
 from .content import RetrievalCatalog
 from .plans import Plans
 
@@ -185,7 +187,7 @@ class Analytics(BaseModel):
 
 def error(status: int, code: str, message: str) -> HTTPException:
     headers = {"Retry-After": "1"} if status == 503 else None
-    return HTTPException(status, {"code": code, "message": message}, headers=headers)
+    return HTTPException(status, error_detail(code, message), headers=headers)
 
 
 @contextmanager

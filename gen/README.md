@@ -109,30 +109,9 @@ gen/
   [평가 안내](eval/README.md)의 `compare`로 재개한다.
 - 사람 채점은 아직 비어 있다. 내용 품질 비교와 같은 버전의 난이도 안정성 검증이 다음 작업이다.
 - 평가 지문 20편으로의 확대는 별도 세트로 진행한다. 기존 10편 기준선에 섞지 않는다.
-- DB 저장과 통합 API는 아래 브랜치·PR 상태를 확인한 뒤 연결한다.
+- 학습 API는 검수와 구조 검증을 통과한 발행본을 사용한다.
 - 개인화 해설 (학습자의 과거 오답 이력 반영). v1은 지문만 근거로 한다.
 
-## 백엔드 연동 재개 메모 (2026-11-23 확인)
+## 백엔드 연동
 
-원격 `develop`은 `744f441`이며 NestJS·Prisma 기본 골격 상태다. FastAPI 전환은
-[PR #12](https://github.com/studio-lucky7/neuroknot/pull/12)의
-`chore/common-fastapi-foundation`에 있고 아직 Draft·미병합이다.
-`develop`을 pull하는 것만으로는 이 코드가 들어오지 않는다.
-
-PR 논의에서 합의한 위치는 HTTP 라우터 `backend/app/routers/`, 생성 핵심 로직
-`gen/neuroknot_gen/`, 성장 핵심 로직 `ml/neuroknot_ml/`다.
-수민님의 [리뷰](https://github.com/studio-lucky7/neuroknot/pull/12#pullrequestreview-5844314759)와
-[류진님의 답변](https://github.com/studio-lucky7/neuroknot/pull/12#issuecomment-6809886924)에 근거한다.
-
-기존 `feat/gen-api`에는 `/gen/passages/{passage_id}/quiz`, `/gen/attempts`,
-`/gen/attempts/{attempt_id}/explanation`의 조회·채점·해설 구현이 있다.
-문항은 JSON, 답안은 메모리를 쓰는 초기 구현이며, 이 브랜치에는 아직 포함하지 않았다.
-통합 때는 HTTP 처리를 백엔드로 옮기고 생성·검증은 원본 모듈을 재사용한다.
-또한 새 `quiz_id`로 생성 버전을 고정해 예전 답안이 재생성된 다른 문제로 채점되지 않도록
-하고, 현재 앱의 첫 답안 기록 흐름과 기존 API의 `try_number` 계약을 맞춰야 한다.
-
-DB는 PR #12 코드상 MySQL이지만, 한솔님은
-[2026-11-15 리뷰](https://github.com/studio-lucky7/neuroknot/pull/12#pullrequestreview-5908994344)에서
-PostgreSQL·pgvector 전환 PR을 예고했다. 최종 전환 전까지 DB 세션을 쓰는 라우터 작업을
-미뤄 달라는 요청도 있다. 공통 Alembic 설정은 한솔님, 슬라이스별 마이그레이션은 각 담당자가
-작성하는 방향이다. 업무 테이블·공통 계약은 이 후속 상태를 확인하고 구현한다.
+Generation의 생성·검증은 독립 모듈로 실행됩니다. 검수된 결과를 발행하면 Prediction이 불변 퀴즈 버전에 따라 노출·채점·해설을 처리합니다. 학습 API에서 쓰는 발행과 로컬 샘플 데이터 절차는 [백엔드 안내](../backend/README.md#콘텐츠-준비)를 참고하세요.

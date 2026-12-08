@@ -310,3 +310,26 @@ def test_postgres_lock_timeout_returns_retryable_and_leaves_no_partial_answer(se
                             (request["submission_id"],)).fetchone() is None
     recovered = client.post("/prediction/submissions", headers=headers, json=request)
     assert recovered.status_code == 200 and recovered.json()["submission_id"] == request["submission_id"]
+
+
+def test_error_shapes_and_tracing_on_the_integrated_app(service):
+    client, *_ = service
+    assert {"/health", "/health/db", "/auth/me", "/prediction/next"} <= set(
+        client.get("/openapi.json").json()["paths"]
+    )
+    auth = client.get("/auth/me")
+    assert auth.status_code == 401 and isinstance(auth.json()["detail"], str)
+    duplicate = {"email": "contract@example.invalid", "password": "private-user-password"}
+    assert client.post("/auth/signup", json=duplicate).status_code == 201
+    conflict = client.post("/auth/signup", json=duplicate)
+    assert conflict.status_code == 409 and conflict.json()["detail"]["code"] == "email_exists"
+
+    bad = client.post("/auth/signup", json={"password": {"hidden": "private-user-input"}})
+    assert bad.status_code == 422 and isinstance(bad.json()["detail"], list)
+    assert "private-user-input" not in bad.text
+
+    too_large = client.patch("/prediction/settings", content=b"x" * (16 * 1024 + 1))
+    assert too_large.status_code == 413
+    assert too_large.json()["detail"]["code"] == "request_too_large"
+    assert too_large.headers["X-Request-ID"]
+    assert "store;dur=" in too_large.headers["Server-Timing"]

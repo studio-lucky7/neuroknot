@@ -23,6 +23,12 @@ from psycopg.rows import dict_row
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
+# The standalone Uvicorn entry point also works from the backend directory.
+if __package__ == "auth_service":
+    from http_errors import install_error_handlers
+else:
+    from ..http_errors import install_error_handlers
+
 LEGACY_CATALOG = [
     {"id": "classic", "name": "기본 너트", "price": 0},
     {"id": "scholar", "name": "독서 조끼", "price": 100},
@@ -55,6 +61,7 @@ def create_app(db_path=None, send_reset=None, *, lifespan=None, connection_facto
                 profile.setdefault('daily_questions',{5:1,10:2,15:3}.get(minutes,1))
                 c.execute('UPDATE preferences SET payload=%s WHERE email=%s',(json.dumps(profile),row['email']))
     api = FastAPI(title="NeuroKnot 계정·옷장 API", lifespan=lifespan)
+    install_error_handlers(api)
     api.add_middleware(CORSMiddleware, allow_origins=os.getenv("AUTH_ORIGINS", "http://localhost:8081,http://localhost:19006").split(","), allow_methods=["GET", "POST", "PATCH"], allow_headers=["Authorization", "Content-Type"])
     buckets = defaultdict(list)
     throttle_lock = threading.Lock()
