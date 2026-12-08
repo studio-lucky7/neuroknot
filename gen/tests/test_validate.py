@@ -12,7 +12,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from neuroknot_gen.loader import load_passage  # noqa: E402
-from neuroknot_gen.schemas import Distractor, Question, QuizSet  # noqa: E402
+from neuroknot_gen.schemas import Distractor, GeneratedQuiz, Question, QuizSet  # noqa: E402
 from neuroknot_gen.skills import ErrorType, Skill  # noqa: E402
 from neuroknot_gen.validate import check_quiz  # noqa: E402
 
@@ -177,3 +177,22 @@ def test_모든_문항에서_정답이_가장_길면_잡아낸다(passage):
 def test_한_문항만_정답이_가장_긴_건_허용한다(passage):
     first = _longest_answer(passage, Skill.FACT, passage.body.split("\n\n")[1])
     assert check_quiz(make_quiz(passage, first), passage) == []
+
+
+@pytest.mark.parametrize("evidence", ["", " \t\n", "\u00a0"])
+def test_v3_actual_artifact_rejects_blank_evidence(passage, evidence):
+    path = Path(__file__).resolve().parents[1] / "eval/runs/v3/quiz/fx-001.json"
+    generated = GeneratedQuiz.model_validate_json(path.read_bytes())
+    assert check_quiz(generated.quiz, passage) == []
+    generated.quiz.questions[0].evidence = evidence
+    assert any("근거 문장이 비어" in issue for issue in check_quiz(generated.quiz, passage))
+
+
+@pytest.mark.parametrize(("field", "value", "message"), [
+    ("stem", " \n", "문제 문장이 비어"),
+    ("explanation", " \t", "해설이 너무 짧"),
+    ("options", ["다음 달부터", "올해 12월부터", "올해  12월부터", "내년"], "중복된 선택지"),
+])
+def test_rejects_invalid_question_text(passage, field, value, message):
+    question = make_question(passage, **{field: value})
+    assert any(message in issue for issue in check_quiz(make_quiz(passage, question), passage))

@@ -31,7 +31,7 @@ def check_question(q: Question, passage: Passage, index: int) -> list[str]:
     where = f"문항 {index + 1}"
     problems: list[str] = []
 
-    options = [o.strip() for o in q.options]
+    options = [_norm(option) for option in q.options]
 
     if any(not o for o in options):
         problems.append(f"{where}: 빈 선택지가 있습니다.")
@@ -39,12 +39,18 @@ def check_question(q: Question, passage: Passage, index: int) -> list[str]:
         problems.append(f"{where}: 중복된 선택지가 있습니다.")
 
     # 근거 문장이 지문에 실제로 존재하는가 — 환각을 잡는 핵심 검사
-    if _norm(q.evidence) not in _norm(passage.body):
+    evidence = _norm(q.evidence)
+    if not evidence:
+        problems.append(f"{where}: 근거 문장이 비어 있습니다.")
+    elif evidence not in _norm(passage.body):
         problems.append(f"{where}: 근거 문장이 지문에 없습니다 → {q.evidence[:40]!r}")
 
     # 문제 문장에 정답이 그대로 노출되었는가
     answer = options[q.answer_index]
-    if len(answer) >= 3 and _norm(answer) in _norm(q.stem):
+    stem = _norm(q.stem)
+    if not stem:
+        problems.append(f"{where}: 문제 문장이 비어 있습니다.")
+    elif len(answer) >= 3 and answer in stem:
         problems.append(f"{where}: 문제 문장에 정답 표현이 그대로 들어 있습니다.")
 
     # 오답 설명이 정답을 제외한 세 선택지를 정확히 한 번씩 가리키는가
