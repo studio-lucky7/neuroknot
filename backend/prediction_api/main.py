@@ -8,15 +8,15 @@ import time
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.conninfo import conninfo_to_dict
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 
 from neuroknot_ml.production_repository import RowPredictionRepository
 
 from ..auth_service.main import create_app as create_auth_app
+from ..http_errors import database_unavailable, error_response, validation_error as legacy_validation_error
 from .content import RetrievalCatalog
 from .plans import Plans
 from .router import RETRYABLE, create_router
@@ -99,10 +99,7 @@ class PredictionHTTPBoundary:
                     return None
                 chunk = message.get("body", b"")
                 if len(body) + len(chunk) > MAX_REQUEST_BYTES:
-                    response = JSONResponse(
-                        {"detail": {"code": "request_too_large", "message": "학습 요청이 너무 커요."}},
-                        status_code=413,
-                    )
+                    response = error_response(413, "request_too_large", "학습 요청이 너무 커요.")
                     await response(scope, receive, send_traced)
                     return None
                 body.extend(chunk)
@@ -129,10 +126,7 @@ class PredictionHTTPBoundary:
             LOGGER.error("prediction request_id=%s error_class=%s", request_id, type(error).__name__)
             if started:
                 raise
-            response = JSONResponse(
-                {"detail": {"code": "internal_error", "message": "학습 요청을 처리하지 못했어요."}},
-                status_code=500,
-            )
+            response = error_response(500, "internal_error", "학습 요청을 처리하지 못했어요.")
             return await response(scope, receive, send_traced)
         finally:
             state = scope.get("state", {})
@@ -169,15 +163,13 @@ def create_app(config: Config | None = None, *, send_reset=None) -> FastAPI:
     app.state.prediction_pool = pool
     app.include_router(create_router(RowPredictionRepository(pool.connection), RetrievalCatalog(pool.connection), plans))
     app.add_middleware(PredictionHTTPBoundary)
+    app.add_exception_handler(PoolTimeout, database_unavailable)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
         if not request.url.path.startswith("/prediction/"):
-            return await request_validation_exception_handler(request, exc)
-        return JSONResponse(
-            {"detail": {"code": "invalid_request", "message": "학습 요청을 확인해 주세요."}},
-            status_code=422,
-        )
+            return await legacy_validation_error(request, exc)
+        return error_response(422, "invalid_request", "학습 요청을 확인해 주세요.")
 
     @app.get("/health", tags=["Health"])
     def health():

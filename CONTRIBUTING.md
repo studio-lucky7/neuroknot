@@ -21,6 +21,10 @@ git pull origin develop
 
 > Next.js 시절 폴더가 남아 있다면 `frontend/node_modules`, `frontend/.next`, `frontend/next-env.d.ts`를 지우고 새로 설치하세요.
 
+### 백엔드와 앱 연결
+
+일반 학습 흐름은 FastAPI 통합 앱과 PostgreSQL이 필요합니다. 서비스별 실행 명령과 개발 콘텐츠 설정은 [백엔드 안내](backend/README.md)를 참고하세요. Expo 연결과 데모 모드는 [프론트엔드 안내](frontend/README.md)에 있습니다.
+
 ### 앱 실행 (Expo Go)
 
 1. [expo.dev](https://expo.dev)에서 계정을 만듭니다. (GitHub로 가입 가능)
@@ -135,11 +139,13 @@ GitHub에서 브랜치별로 허용된 방식만 버튼이 나오도록 설정�
 - DB 스키마 (SQLAlchemy 모델)
 - 슬라이스 간 API 계약 (요청·응답 형식)
 - 카테고리 ID (`frontend/src/constants/categories.ts`)와 난이도 스케일 (1~5)
-- docker-compose, FastAPI 기본 골격, 환경변수 목록
+- Docker Compose, 공통 HTTP 오류 계약, 환경변수 목록
+
+HTTP 라우터는 해당 백엔드 서비스 패키지에 두고 모델·생성 로직은 해당 슬라이스 모듈에 둡니다.
 
 ## 7. DB 마이그레이션
 
-- Alembic 설정은 슬라이스 1이 관리합니다. 각자 자기 테이블의 마이그레이션은 직접 만들어도 됩니다.
+- 슬라이스 1은 공통 Alembic 설정과 리비전 체인을 관리합니다. 각 슬라이스는 담당 테이블의 마이그레이션을 작성하고 최신 `develop`의 head를 부모로 지정합니다.
 - 마이그레이션이 들어간 PR은 머지 전에 `develop`으로 rebase하고 `alembic heads` 결과가 **1개**인지 확인합니다. 2개 이상이면 머지하지 말고 팀 채팅에 알려 주세요.
 
 ## 8. 비밀값

@@ -43,29 +43,19 @@
 ![학습전](https://github.com/user-attachments/assets/3f202918-83dd-4f62-ad8a-86ed4f1d54a8)
 ![읽기](https://github.com/user-attachments/assets/08e7fae0-e084-46eb-b1b9-899155492d49)
 
-## NeuroKnot AI 로직 안내
-이 프로젝트에는 **AI 로직 2개**가 사용됩니다.  
+## 백엔드와 학습 서비스
 
-### (1) 문제 추천 / 난이도 조정
-- **목적**: 학습 기록 기반 적절한 난이도의 문제 추천  
-- **입력**: 사용자 ID, 학습 기록, 정답률  
-- **출력**: 추천 문제 리스트 (문제 ID, 난이도, 카테고리)  
-- **특징**: 정답률 기반 난이도 조정, 최근 학습 카테고리 우선, 반복 학습 문제 재추천
-  
+Python FastAPI에서 계정·옷장과 Prediction 학습 API를 함께 제공합니다. Retrieval은 PostgreSQL 17과 pgvector에서 지문과 유사 문단을 조회하는 독립 서비스입니다. Generation은 지문별 문항·해설을 생성하고 검수된 발행본만 학습 API에서 제공합니다. Prediction은 Elo 기반으로 지문과 1–3문항을 선정하고, 확정된 답안으로 실력 상태와 학습 기록을 갱신합니다.
+
+- [백엔드 실행과 API 계약](backend/README.md)
+- [Expo 실행과 연결](frontend/README.md)
+- [Generation 생성·검수](gen/README.md)
+- [Prediction 설계와 검증](ml/README.md)
+
 ![문제](https://github.com/user-attachments/assets/3cf944e9-430c-4d0c-95ad-8773f070a7b1)
 ![오답](https://github.com/user-attachments/assets/70487f9f-89ad-4373-941c-b9f310b66a22)
 ![정답](https://github.com/user-attachments/assets/0d56276f-3df8-4eb9-ad86-bb65904f0f86)
 ![해설](https://github.com/user-attachments/assets/4723b1cc-13a3-4871-9fdd-9630fcebca8b)
----
-### (2) 풀이 해설 생성 / 자동 첨삭
-- **목적**: 사용자의 답안 분석 및 자동 해설 제공  
-- **입력**: 문제 ID, 사용자 답안  
-- **출력**: 해설 텍스트, 피드백, 관련 학습 자료 링크  
-- **특징**: 오답 유형 분석, 자연어 처리 기반 해설 생성, 유사 문제 추천
----
-### * 주의 사항
-- AI 로직은 **참고용**이며, 실제 구현은 아직 완전히 완료되지 않았습니다.  
-- 모델 버전 및 학습 데이터 출처는 추후 명시 예정입니다.
 ![학습후](https://github.com/user-attachments/assets/9e9ddc3d-3bee-49de-9a95-dc3b25f9d4b4)
 ![프로필](https://github.com/user-attachments/assets/d6b2b826-c440-4354-949a-1b83bc65ee38)
 ![리그](https://github.com/user-attachments/assets/94904fe9-80e6-4dd1-a6c4-add1fff67e8e)

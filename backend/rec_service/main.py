@@ -20,6 +20,12 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel
 from .interests import CATEGORIES as CATEGORIES, interest_categories
 
+# The standalone Uvicorn entry point also works from the backend directory.
+if __package__ == "rec_service":
+    from http_errors import install_error_handlers
+else:
+    from ..http_errors import install_error_handlers
+
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 # 온보딩에서 고를 수 있는 9개. preferences.payload 에 들어온 값을 이 집합으로
@@ -63,6 +69,7 @@ def create_app(db_url=None):
                 yield cur
 
     api = FastAPI(title="NeuroKnot 추천 API")
+    install_error_handlers(api)
     api.add_middleware(
         CORSMiddleware,
         allow_origins=os.getenv(
@@ -134,7 +141,7 @@ def create_app(db_url=None):
                 (passage_id,),
             ).fetchone()
             if not seed:
-                raise HTTPException(404, f"벡터가 없는 지문입니다: {passage_id}")
+                raise HTTPException(404, "벡터가 없는 지문입니다")
 
             cats = interests(c, email) if same_interest else None
             # 조각 단위로 가까운 것을 POOL 개 모은 뒤 지문 단위로 줄입니다.

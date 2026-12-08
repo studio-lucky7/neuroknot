@@ -19,7 +19,7 @@ from models import Base  # noqa: E402  경로를 넣은 뒤라 여기서 가져�
 config = context.config
 
 # 주소는 backend/.env 의 DATABASE_URL 에서 읽습니다.
-# Prisma 는 postgresql:// 를 쓰고 SQLAlchemy 는 드라이버 이름이 필요하므로 +psycopg 를 붙입니다.
+# SQLAlchemy의 PostgreSQL URL에 psycopg 드라이버를 명시합니다.
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 config.set_main_option(
     "sqlalchemy.url",
