@@ -31,21 +31,22 @@ LEGACY_CATALOG = [
 ]
 load_dotenv(Path(__file__).resolve().parents[1] / '.env')
 CATALOG_PATH = Path(__file__).with_name('catalog.json')
-CATALOG = json.loads(CATALOG_PATH.read_text()) if CATALOG_PATH.exists() else LEGACY_CATALOG
+CATALOG = json.loads(CATALOG_PATH.read_text(encoding="utf-8")) if CATALOG_PATH.exists() else LEGACY_CATALOG
 RETIRED_ITEMS = {'top-4'}
 
-def create_app(db_path=None, send_reset=None):
+def create_app(db_path=None, send_reset=None, *, lifespan=None, connection_factory=None):
     url = db_path or os.environ["DATABASE_URL"]
 
     @contextmanager
-    def db():
+    def db(*, pooled=True):
         # 커서를 내준다. 부르는 쪽이 c.execute(...).fetchone() 을 쓰기 때문이다.
         # psycopg 의 execute 는 커서 자신을 돌려주므로 SQLite 때와 똑같이 쓸 수 있다.
         # with 블록이 끝나면 커밋하고, 예외가 나면 되돌린 뒤 연결을 닫는다.
-        with psycopg.connect(url, row_factory=dict_row) as conn:
-            with conn.cursor() as cur:
+        connection = connection_factory() if pooled and connection_factory else psycopg.connect(url)
+        with connection as conn:
+            with conn.cursor(row_factory=dict_row) as cur:
                 yield cur
-    with db() as c:
+    with db(pooled=False) as c:
         # Preserve completed onboarding when moving the daily goal from time to question count.
         for row in c.execute('SELECT email,payload FROM preferences WHERE payload IS NOT NULL').fetchall():
             profile=json.loads(row['payload'])
@@ -53,8 +54,8 @@ def create_app(db_path=None, send_reset=None):
                 minutes=profile.pop('daily_minutes')
                 profile.setdefault('daily_questions',{5:1,10:2,15:3}.get(minutes,1))
                 c.execute('UPDATE preferences SET payload=%s WHERE email=%s',(json.dumps(profile),row['email']))
-    api = FastAPI(title="NeuroKnot 계정·옷장 API")
-    api.add_middleware(CORSMiddleware, allow_origins=os.getenv("AUTH_ORIGINS", "http://localhost:8081,http://localhost:19006").split(","), allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
+    api = FastAPI(title="NeuroKnot 계정·옷장 API", lifespan=lifespan)
+    api.add_middleware(CORSMiddleware, allow_origins=os.getenv("AUTH_ORIGINS", "http://localhost:8081,http://localhost:19006").split(","), allow_methods=["GET", "POST", "PATCH"], allow_headers=["Authorization", "Content-Type"])
     buckets = defaultdict(list)
     throttle_lock = threading.Lock()
     @api.middleware('http')
@@ -77,6 +78,19 @@ def create_app(db_path=None, send_reset=None):
             row=c.execute("SELECT email FROM sessions WHERE token=%s AND expires>%s", (digest(token),time.time())).fetchone()
         if row is None: raise HTTPException(401, "다시 로그인해 주세요.")
         return row['email']
+    def resolve_prediction_identity(token):
+        with db() as c:
+            row = c.execute(
+                """SELECT u.prediction_subject::text AS subject, p.payload
+                   FROM sessions s JOIN users u ON u.email = s.email
+                   LEFT JOIN preferences p ON p.email = u.email
+                   WHERE s.token = %s AND s.expires > %s""", (digest(token or ""), time.time()),
+            ).fetchone()
+        if row is None:
+            raise HTTPException(401, "다시 로그인해 주세요.")
+        return row["subject"], json.loads(row["payload"]) if row["payload"] else None
+
+    api.state.resolve_prediction_identity = resolve_prediction_identity
     def snapshot(email):
         with db() as c:
             u=dict(c.execute("SELECT email,coins,outfit FROM users WHERE email=%s",(email,)).fetchone())
@@ -264,4 +278,9 @@ def deliver_reset(email,token):
         smtp.starttls(context=ssl.create_default_context())
         if os.getenv('SMTP_USER'): smtp.login(os.environ['SMTP_USER'],os.environ['SMTP_PASSWORD'])
         smtp.send_message(message)
-app=create_app()
+def __getattr__(name):
+    if name == "app":
+        application = create_app()
+        globals()["app"] = application
+        return application
+    raise AttributeError(name)
