@@ -5,11 +5,18 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
+from itertools import combinations
 from math import fsum, isfinite
 from typing import Protocol
 
 from .elo import EloModel
 from .skills import SKILLS
+
+
+def validate_question_count(value: int) -> int:
+    if type(value) is not int or not 1 <= value <= 3:
+        raise ValueError("question_count must be an integer from 1 to 3")
+    return value
 
 
 def _validate_stars(value: int | None, field: str) -> None:
@@ -77,14 +84,19 @@ def register_passage(
     passage: PassageCandidate,
     *,
     item_difficulties: Mapping[str, int | None] | None = None,
+    difficulty_scales: Mapping[str, float] | None = None,
 ) -> None:
     """신규 문항을 문항별 별점 또는 지문 힌트로 초기화한다."""
     overrides = {} if item_difficulties is None else item_difficulties
+    scales = {} if difficulty_scales is None else difficulty_scales
     item_ids = {question.item_id for question in passage.questions}
     for item_id, stars in overrides.items():
         if item_id not in item_ids:
             raise ValueError(f"difficulty provided for unknown item ID: {item_id!r}")
         _validate_stars(stars, f"item_difficulties[{item_id!r}]")
+    for item_id, scale in scales.items():
+        if item_id not in item_ids or type(scale) not in (int, float) or not 0 <= scale <= 1:
+            raise ValueError("difficulty_scales must map candidate items to values in [0, 1]")
 
     new_questions = []
     for question in passage.questions:
@@ -98,7 +110,10 @@ def register_passage(
 
     for question in new_questions:
         stars = overrides.get(question.item_id)
-        model.register_item(question.item_id, question.skill, passage.difficulty_hint if stars is None else stars)
+        model.register_item(
+            question.item_id, question.skill, passage.difficulty_hint if stars is None else stars,
+            difficulty_scale=scales.get(question.item_id, 1.0),
+        )
 
 
 @dataclass(frozen=True)
@@ -109,8 +124,11 @@ class SelectionConfig:
     weakness_min_attempts: int = 2
     weakness_weight: float = 0.2
     coverage_weight: float = 0.15
+    partial_coverage_first: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.partial_coverage_first) is not bool:
+            raise ValueError("partial_coverage_first must be a boolean")
         for field in ("target_p", "cold_start_target_p"):
             if not 0 < getattr(self, field) < 1:
                 raise ValueError(f"{field} must be between 0 and 1")
@@ -135,6 +153,13 @@ class PassageScores:
 
 
 @dataclass(frozen=True)
+class CandidateScore:
+    passage_id: str
+    item_ids: tuple[str, ...]
+    scores: PassageScores
+
+
+@dataclass(frozen=True)
 class SelectionResult:
     passage: PassageCandidate | None
     scores: PassageScores | None
@@ -142,6 +167,36 @@ class SelectionResult:
     eligible_count: int
     excluded_seen: int
     excluded_unregistered: int
+    selected_questions: tuple[PassageQuestion, ...] = ()
+    candidate_scores: tuple[CandidateScore, ...] = ()
+
+
+def _subset_scores(
+    subset: tuple[tuple[PassageQuestion, float], ...],
+    target: float,
+    weakest: set[str],
+    counts: Mapping[str, int],
+    max_count: int,
+    config: SelectionConfig,
+) -> PassageScores:
+    n = len(subset)
+    probabilities = tuple(p for _, p in subset)
+    distance = fsum(abs(p - target) for p in probabilities) / n
+    deficit = 0.0
+    if max_count:
+        deficit = fsum((max_count - counts[q.skill]) / max_count for q, _ in subset)
+    if n < 3 and config.partial_coverage_first:
+        return PassageScores(probabilities, fsum(probabilities) / n, target, distance, 0.0, deficit / n, deficit / n)
+    weakness = config.weakness_weight * sum(q.skill in weakest for q, _ in subset) / n
+    coverage = config.coverage_weight * deficit / n
+    return PassageScores(
+        probabilities, fsum(probabilities) / n, target, distance, weakness, coverage,
+        1.0 - distance + weakness + coverage,
+    )
+
+
+def _tie(user_id: str, identifier: str) -> bytes:
+    return sha256(f"{user_id}\0{identifier}".encode()).digest()
 
 
 def _weakest_skills(model: SelectionModel, user_id: str, counts: Mapping[str, int], minimum: int) -> set[str]:
@@ -166,8 +221,11 @@ def select_passage(
     seen_item_ids: Collection[str] = (),
     skill_attempts: Mapping[str, int] | None = None,
     config: SelectionConfig = SelectionConfig(),
+    question_count: int = 3,
+    diagnostics: bool = False,
 ) -> SelectionResult:
     """누적 첫 응답 수와 노출 기록을 바탕으로 다음 지문을 고른다. 입력은 수정하지 않는다."""
+    n = validate_question_count(question_count)
     counts = dict.fromkeys(SKILLS, 0)
     for skill, attempts in (skill_attempts or {}).items():
         if skill not in counts or type(attempts) is not int or attempts < 0:
@@ -185,8 +243,10 @@ def select_passage(
     excluded_seen = excluded_unregistered = 0
     scored = []
     weakest = None
+    seen_passages, seen_items = set(seen_passage_ids), set(seen_item_ids)
     for passage in by_id.values():
-        if passage.passage_id in seen_passage_ids or any(q.item_id in seen_item_ids for q in passage.questions):
+        unseen = tuple(q for q in passage.questions if q.item_id not in seen_items)
+        if passage.passage_id in seen_passages or len(unseen) < n:
             excluded_seen += 1
             continue
         try:
@@ -197,28 +257,39 @@ def select_passage(
         if any(not 0 <= p <= 1 for p in probabilities):
             raise ValueError(f"invalid predicted probability for passage {passage.passage_id!r}")
         if weakest is None:
-            weakest = set() if cold_start else _weakest_skills(model, user_id, counts, config.weakness_min_attempts)
-        n = len(probabilities)
-        distance = fsum(abs(p - target) for p in probabilities) / n
-        weakness = config.weakness_weight * sum(q.skill in weakest for q in passage.questions) / n
-        coverage = 0.0
-        if max_count:
-            deficit = fsum((max_count - counts[q.skill]) / max_count for q in passage.questions)
-            coverage = config.coverage_weight * deficit / n
-        scores = PassageScores(
-            probabilities, fsum(probabilities) / n, target, distance, weakness, coverage,
-            1.0 - distance + weakness + coverage,
-        )
-        tie = sha256(f"{user_id}\0{passage.passage_id}".encode()).digest()
-        scored.append(((-scores.total_score, distance, tie, passage.passage_id), passage, scores))
+            weakest = set() if cold_start or (n < 3 and config.partial_coverage_first) else _weakest_skills(
+                model, user_id, counts, config.weakness_min_attempts,
+            )
+        available = tuple((q, p) for q, p in zip(passage.questions, probabilities, strict=True)
+                          if q.item_id not in seen_items)
+        subsets = []
+        for subset in combinations(available, n):
+            scores = _subset_scores(subset, target, weakest, counts, max_count, config)
+            questions = tuple(q for q, _ in subset)
+            item_ids = tuple(q.item_id for q in questions)
+            tie = tuple(_tie(user_id, item_id) for item_id in item_ids) if n < 3 else ()
+            subsets.append(((-scores.total_score, scores.target_distance, tie, item_ids), questions, scores))
+        _, questions, scores = min(subsets, key=lambda row: row[0])
+        order = (-scores.total_score, scores.target_distance, _tie(user_id, passage.passage_id), passage.passage_id)
+        scored.append((order, passage, questions, scores))
 
     if not scored:
         reason = "no_eligible_passage" if by_id else "empty_catalog"
         return SelectionResult(None, None, (reason,), 0, excluded_seen, excluded_unregistered)
-    _, passage, scores = min(scored, key=lambda row: row[0])
+    _, passage, questions, scores = min(scored, key=lambda row: row[0])
     reasons = ["cold_start" if cold_start else "target_fit"]
+    if n < 3 and config.partial_coverage_first:
+        reasons.append("coverage_first")
     if scores.weakness_bonus > 0:
         reasons.append("weak_skill")
     if scores.coverage_bonus > 0:
         reasons.append("skill_coverage")
-    return SelectionResult(passage, scores, tuple(reasons), len(scored), excluded_seen, excluded_unregistered)
+    candidate_scores = ()
+    if diagnostics:
+        candidate_scores = tuple(
+            CandidateScore(candidate.passage_id, tuple(q.item_id for q in subset), score)
+            for _, candidate, subset, score in sorted(scored, key=lambda row: row[0])
+        )
+    return SelectionResult(
+        passage, scores, tuple(reasons), len(scored), excluded_seen, excluded_unregistered, questions, candidate_scores,
+    )

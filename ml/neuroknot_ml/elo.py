@@ -113,10 +113,14 @@ class EloModel:
     def register_user(self, user_id: str, onboarding_level: str | None = None) -> None:
         self._user_prior[user_id] = self.level_prior.get(onboarding_level, 0.0)
 
-    def register_item(self, item_id: str, skill: str, difficulty: int | None = None) -> None:
+    def register_item(
+        self, item_id: str, skill: str, difficulty: int | None = None, *, difficulty_scale: float = 1.0,
+    ) -> None:
+        if type(difficulty_scale) not in (int, float) or not 0 <= difficulty_scale <= 1:
+            raise ValueError("difficulty_scale must be between 0 and 1")
         self._item_skill[item_id] = skill
         if item_id not in self._item_state:
-            self._item_state[item_id] = [self.star_prior.get(difficulty, 0.0), 0]
+            self._item_state[item_id] = [self.star_prior.get(difficulty, 0.0) * difficulty_scale, 0]
 
     def register_users(self, users: pd.DataFrame) -> None:
         """user_id, onboarding_level 컬럼을 가진 DataFrame으로 한꺼번에 등록한다."""
