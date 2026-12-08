@@ -4,3 +4,5 @@ Prediction은 확정된 문항을 서버에서 채점하고, 스킬별 학습 �
 
 - [모델 설계](docs/MODEL_DESIGN.md)
 - [모델 평가와 연구 재현](docs/MODEL_EVALUATION.md)
+
+- [Prediction Core V1 설계 기록](PREDICTION_CORE_V1.md)
