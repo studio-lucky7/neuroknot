@@ -19,7 +19,9 @@ export default function RootLayout() {
 }
 
 function SessionState() {
-  const { user } = useAuth();
+  const { user, restoring } = useAuth();
+  // 저장된 로그인을 확인하는 동안은 스플래시를 유지한다. 안 그러면 로그인 화면이 잠깐 보였다 사라진다.
+  if (restoring) return null;
   return <AppStateProvider key={user?.email ?? 'guest'}><RootStack /></AppStateProvider>;
 }
 
