@@ -44,7 +44,7 @@ API는 이메일 회원가입, 로그인, 중복 이메일 409, 로그아웃, 10
 비밀번호는 빈 입력만 막고 길이·조합 정책은 없습니다. 비밀번호는 scrypt 해시,
 서버 세션 토큰은 SHA-256으로 저장합니다. 인증 POST는 IP별 분당 30회로 제한합니다(단일 프로세스 초안). 앱 세션은 메모리에만 있어 앱 재시작 시 다시 로그인합니다.
 온보딩 답변·학습 완료일·계정·코인·의상은 계정별로
-`backend/.local/identity.sqlite3`에 저장됩니다. 운영 DB 마이그레이션은 후속 범위입니다.
+PostgreSQL(`DATABASE_URL`)에 저장하며 스키마는 Alembic으로 관리합니다.
 
 비밀번호 찾기 메일은 `SMTP_HOST`, `SMTP_PORT`(기본 587), `SMTP_FROM`,
 `SMTP_USER`, `SMTP_PASSWORD` 환경변수를 사용하고 STARTTLS로 전송합니다.
